@@ -5,6 +5,7 @@ mới, kiểm tra kết nối, và các nút bảo trì.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import json
 import os
 import subprocess
@@ -49,15 +50,15 @@ class VoiceSettingsPanel(CollapsibleSection):
 
         # Khối này nằm trong cột phải khá hẹp của thẻ Giọng đọc, nên hai nút
         # xếp DỌC — xếp ngang là chữ trên nút bị cắt đôi.
-        self.btn_enroll = GhostButton("Thêm giọng từ đoạn ghi âm")
+        self.btn_enroll = GhostButton(t("Thêm giọng từ đoạn ghi âm"))
         self.btn_enroll.setToolTip(
-            "Chọn một đoạn ghi âm 3 đến 10 giây, giọng rõ và không có nhạc "
-            "nền. Ứng dụng sẽ học giọng đó rồi thêm vào danh sách.")
+            t("Chọn một đoạn ghi âm 3 đến 10 giây, giọng rõ và không có nhạc "
+            "nền. Ứng dụng sẽ học giọng đó rồi thêm vào danh sách."))
         self.btn_enroll.clicked.connect(self._enroll)
-        self.btn_library = GhostButton("Nạp giọng từ thư mục voices")
+        self.btn_library = GhostButton(t("Nạp giọng từ thư mục voices"))
         self.btn_library.setToolTip(
-            "Học toàn bộ giọng mẫu bạn đã thả vào thư mục voices cạnh ứng "
-            "dụng. Chạy một lần, sau đó chúng nằm luôn trong danh sách.")
+            t("Học toàn bộ giọng mẫu bạn đã thả vào thư mục voices cạnh ứng "
+            "dụng. Chạy một lần, sau đó chúng nằm luôn trong danh sách."))
         self.btn_library.clicked.connect(self._enroll_library)
         # Khối này nằm trong cột phải khá hẹp, nên nút chiếm trọn bề ngang
         # thay vì bị đẩy bởi khoảng chun — chữ dài không bao giờ bị cắt.
@@ -326,7 +327,7 @@ class ConnectionChecks(CollapsibleSection):
 
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        button = GhostButton("Kiểm tra máy chủ VoxDub")
+        button = GhostButton(t("Kiểm tra máy chủ VoxDub"))
         label = _hint_label("")
         self._labels["server"] = label
         button.clicked.connect(
@@ -484,7 +485,7 @@ class MaintenancePanel(CollapsibleSection):
                 "Ứng dụng không tạo được tệp nhật ký chẩn đoán. Có thể thư "
                 "mục cài đặt không cho ghi.", detail=str(e))
             return
-        TOASTS.success("Đã ghi nhật ký chẩn đoán cạnh ứng dụng.",
+        TOASTS.success(t("Đã ghi nhật ký chẩn đoán cạnh ứng dụng."),
                        action_label="Mở thư mục",
                        on_action=self._open_config)
 
@@ -539,9 +540,9 @@ class DiskUsagePanel(CollapsibleSection):
 
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        self.btn_measure = GhostButton("Đo dung lượng")
+        self.btn_measure = GhostButton(t("Đo dung lượng"))
         self.btn_measure.clicked.connect(self._measure)
-        self.btn_clean = GhostButton("Dọn tệp trung gian")
+        self.btn_clean = GhostButton(t("Dọn tệp trung gian"))
         self.btn_clean.setEnabled(False)
         self.btn_clean.clicked.connect(self._clean)
         row.addWidget(self.btn_measure)
@@ -601,8 +602,8 @@ class DiskUsagePanel(CollapsibleSection):
         report = self._report
         if report is None or not report.project_count:
             self.status.setText(
-                "Chưa có dự án nào trong thư mục kết quả, hoặc thư mục "
-                "chưa tồn tại.")
+                t("Chưa có dự án nào trong thư mục kết quả, hoặc thư mục "
+                "chưa tồn tại."))
             return
         cleanable = report.cleanable_bytes
         text = (f"{report.project_count} dự án đang chiếm "
@@ -656,10 +657,10 @@ class DiskUsagePanel(CollapsibleSection):
             if worker.freed:
                 TOASTS.success(f"Đã dọn {worker.cleaned} dự án, giải phóng "
                                f"{format_size(worker.freed)}.")
-                self.status.setText("Bấm Đo dung lượng để xem lại con số mới.")
+                self.status.setText(t("Bấm Đo dung lượng để xem lại con số mới."))
             else:
-                TOASTS.warn("Không dọn được gì. Có thể tệp đang được mở "
-                            "ở nơi khác.")
+                TOASTS.warn(t("Không dọn được gì. Có thể tệp đang được mở "
+                            "ở nơi khác."))
 
         worker.finished.connect(_done)
         self._thread = worker

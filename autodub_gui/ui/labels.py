@@ -11,6 +11,7 @@ from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import QLabel, QSizePolicy, QWidget
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 
 _MIN_ELIDE_W = 40
 
@@ -51,7 +52,7 @@ def styled_label(text: str, *, size: int = tokens.FS_BODY,
                  color: str = tokens.TEXT_PRIMARY, weight: int = 400,
                  wrap: bool = False, parent: QWidget | None = None) -> QLabel:
     """Nhãn thường với cỡ chữ, màu và độ đậm lấy từ token."""
-    lbl = QLabel(text, parent)
+    lbl = QLabel(t(text), parent)
     lbl.setWordWrap(wrap)
     lbl.setStyleSheet(
         f"QLabel {{ color: {color}; font-size: {size}px; "

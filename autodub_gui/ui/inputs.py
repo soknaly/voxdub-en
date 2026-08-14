@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import icons, tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.buttons import GhostButton
 
 _SEARCH_DEBOUNCE_MS = 250
@@ -114,7 +115,7 @@ class _Field(QWidget):
         self._root.setContentsMargins(0, 0, 0, 0)
         self._root.setSpacing(_LABEL_SPACING)
         if label:
-            self._label = QLabel(label)
+            self._label = QLabel(t(label))
             self._label.setWordWrap(True)
             self._label.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
@@ -122,7 +123,7 @@ class _Field(QWidget):
                 f"background: transparent;")
             self._root.addWidget(self._label)
         if hint:
-            self.setToolTip(hint)
+            self.setToolTip(t(hint))
         self._error = QLabel("")
         self._error.setWordWrap(True)
         self._error.setVisible(False)
@@ -160,9 +161,9 @@ class LabeledCombo(_Field):
         self.combo.setSizePolicy(QSizePolicy.Policy.Expanding,
                                  QSizePolicy.Policy.Fixed)
         if hint:
-            self.combo.setToolTip(hint)
+            self.combo.setToolTip(t(hint))
         for text, key in (options or []):
-            self.combo.addItem(text, key)
+            self.combo.addItem(t(text), key)
         self.combo.currentIndexChanged.connect(lambda _i: self.changed.emit())
         polish_combo(self.combo)
         self._root.addWidget(self.combo)
@@ -174,7 +175,7 @@ class LabeledCombo(_Field):
         self.combo.blockSignals(True)
         self.combo.clear()
         for text, key in options:
-            self.combo.addItem(text, key)
+            self.combo.addItem(t(text), key)
         self.combo.blockSignals(False)
         if previous:
             self.set_key(previous)
@@ -201,10 +202,10 @@ class LabeledLineEdit(_Field):
                  parent: QWidget | None = None, *, password: bool = False):
         super().__init__(label, hint, parent)
         self.edit = QLineEdit()
-        self.edit.setPlaceholderText(placeholder)
+        self.edit.setPlaceholderText(t(placeholder))
         self.edit.setClearButtonEnabled(True)
         if hint:
-            self.edit.setToolTip(hint)
+            self.edit.setToolTip(t(hint))
         if password:
             self.edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.edit.textChanged.connect(self.changed.emit)
@@ -239,12 +240,12 @@ class LabeledSlider(_Field):
         self.spin.setRange(minimum, maximum)
         self.spin.setSingleStep(step)
         self.spin.setDecimals(decimals)
-        self.spin.setSuffix(suffix)
+        self.spin.setSuffix(t(suffix) if suffix else "")
         self.spin.setSizePolicy(QSizePolicy.Policy.Minimum,
                                 QSizePolicy.Policy.Fixed)
         if hint:
-            self.slider.setToolTip(hint)
-            self.spin.setToolTip(hint)
+            self.slider.setToolTip(t(hint))
+            self.spin.setToolTip(t(hint))
         row.addWidget(self.slider, 1)
         row.addWidget(self.spin)
         self._root.addLayout(row)
@@ -287,7 +288,7 @@ class SearchBox(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
         self.edit = QLineEdit()
-        self.edit.setPlaceholderText(placeholder)
+        self.edit.setPlaceholderText(t(placeholder))
         self.edit.setClearButtonEnabled(True)
         self.edit.addAction(icons.search(tokens.TEXT_MUTED),
                             QLineEdit.ActionPosition.LeadingPosition)
@@ -328,11 +329,11 @@ class FilePicker(_Field):
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
         self.edit = QLineEdit()
-        self.edit.setPlaceholderText(placeholder)
+        self.edit.setPlaceholderText(t(placeholder))
         self.edit.textChanged.connect(self._on_text)
         self.edit.setSizePolicy(QSizePolicy.Policy.Expanding,
                                 QSizePolicy.Policy.Fixed)
-        self.button = GhostButton("Chọn…")
+        self.button = GhostButton(t("Chọn…"))
         self.button.clicked.connect(self._browse)
         row.addWidget(self.edit, 1)
         row.addWidget(self.button)
@@ -347,10 +348,10 @@ class FilePicker(_Field):
         start = self.edit.text().strip() or os.path.expanduser("~")
         if self._directory:
             chosen = QFileDialog.getExistingDirectory(
-                self, "Chọn thư mục", start)
+                self, t("Chọn thư mục"), start)
         else:
             chosen, _ = QFileDialog.getOpenFileName(
-                self, "Chọn tệp", start, self._filter)
+                self, t("Chọn tệp"), start, t(self._filter))
         if chosen:
             self.edit.setText(chosen)
 
@@ -369,7 +370,7 @@ class LabeledWidget(_Field):
         super().__init__(label, hint, parent)
         self.widget = widget
         if hint:
-            widget.setToolTip(hint)
+            widget.setToolTip(t(hint))
         self._root.addWidget(widget)
         self._finish()
 

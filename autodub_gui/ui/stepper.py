@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 
 DONE, CURRENT, UPCOMING = "done", "current", "upcoming"
 
@@ -35,7 +36,7 @@ class Stepper(QWidget):
 
     def __init__(self, labels: list[str], parent: QWidget | None = None):
         super().__init__(parent)
-        self._labels = list(labels)
+        self._labels = [t(label) for label in labels]
         self._current = 0
         self._max_reached = 0
         self._live = False

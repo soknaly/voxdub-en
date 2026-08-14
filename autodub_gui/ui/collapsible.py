@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from autodub_gui import icons, tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.buttons import IconButton
 from autodub_gui.ui.style import clear_background
 
@@ -36,7 +37,7 @@ class CollapsibleSection(QWidget):
         self._toggle = IconButton(self._arrow(), "Mở rộng hoặc thu gọn mục này",
                                   size=_TOGGLE_SIZE)
         self._toggle.clicked.connect(self.toggle)
-        self._title = QLabel(title)
+        self._title = QLabel(t(title))
         self._title.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")

@@ -13,6 +13,7 @@ và tín hiệu `changed`. Thay đổi chỉ ghi xuống tệp khi bấm Lưu �
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import zlib
 
 from PySide6.QtCore import QPointF, Qt, Signal
@@ -102,7 +103,7 @@ def _star(on: bool, button: IconButton | None = None) -> IconButton:
                             checkable=True)
     button.setChecked(on)
     button.setIcon(icons.star(tokens.WARNING if on else tokens.TEXT_MUTED))
-    button.setToolTip("Bỏ khỏi danh sách yêu thích" if on
+    button.setToolTip(t("Bỏ khỏi danh sách yêu thích") if on
                       else "Đánh dấu giọng yêu thích")
     return button
 
@@ -341,7 +342,7 @@ class VoiceLibraryTab(QWidget):
         self.search.search_changed.connect(lambda _t: self._reset_page())
         top.addWidget(self.search, 1)
         self._sort = QComboBox()
-        self._sort.setToolTip("Thứ tự sắp xếp danh sách giọng.")
+        self._sort.setToolTip(t("Thứ tự sắp xếp danh sách giọng."))
         for label, key in _SORT_OPTIONS:
             self._sort.addItem(f"Sắp xếp: {label}", key)
         polish_combo(self._sort)
@@ -354,8 +355,8 @@ class VoiceLibraryTab(QWidget):
         self._f_country = self._add_filter(filters, "Quốc gia", COUNTRIES)
         self._f_gender = self._add_filter(filters, "Giới tính", GENDERS)
         self._f_style = self._add_filter(filters, "Phong cách", STYLES)
-        clear = GhostButton("Xóa bộ lọc")
-        clear.setToolTip("Bỏ mọi bộ lọc và ô tìm kiếm đang áp dụng.")
+        clear = GhostButton(t("Xóa bộ lọc"))
+        clear.setToolTip(t("Bỏ mọi bộ lọc và ô tìm kiếm đang áp dụng."))
         clear.clicked.connect(self._clear_filters)
         filters.addWidget(clear)
         filters.addStretch()
@@ -486,13 +487,13 @@ class VoiceLibraryTab(QWidget):
         for text, key in STYLES:
             self._style.addItem(text, key)
         polish_combo(self._style)
-        self._style.setToolTip("Cách nhấn nhá chung khi đọc lời thoại.")
+        self._style.setToolTip(t("Cách nhấn nhá chung khi đọc lời thoại."))
         self._style.currentIndexChanged.connect(lambda _i: self.changed.emit())
         col.addWidget(self._style)
 
-        self._use = PrimaryButton("Sử dụng giọng này")
+        self._use = PrimaryButton(t("Sử dụng giọng này"))
         self._use.setToolTip(
-            "Ghi nhớ giọng này cho dự án mới (bấm Lưu ở cuối trang).")
+            t("Ghi nhớ giọng này cho dự án mới (bấm Lưu ở cuối trang)."))
         self._use.clicked.connect(self._on_use)
         col.addWidget(self._use)
 

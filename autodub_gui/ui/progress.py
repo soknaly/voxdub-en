@@ -5,6 +5,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QWidget
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 
 _BAR_H = 5
 _DOT = "●"          # chấm tròn đặc — ký tự hình học, không phải biểu tượng cảm xúc
@@ -74,6 +75,7 @@ class SaveIndicator(QWidget):
     def set_state(self, state: str, detail: str = "") -> None:
         """Đổi trạng thái: idle, saving, saved hoặc error."""
         color, label = _SAVE_STATES.get(state, _SAVE_STATES["idle"])
+        label = t(label)
         self._state = state
         self._dot.setStyleSheet(
             f"color: {color}; font-size: {tokens.FS_META}px; "

@@ -6,6 +6,7 @@ thời gian hiện ra trên màn hình.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import QLineF, QPointF, QRectF, Qt, Signal
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QSizePolicy, QSlider, QVBoxLayout, QWidget,
@@ -803,7 +804,7 @@ class Timeline(QWidget):
         self.zoom_slider = QSlider(Qt.Orientation.Horizontal)
         self.zoom_slider.setRange(int(MIN_ZOOM * 10), int(MAX_ZOOM * 10))
         self.zoom_slider.setValue(int(MIN_ZOOM * 10))
-        self.zoom_slider.setToolTip("Phóng to hoặc thu nhỏ dải thời gian")
+        self.zoom_slider.setToolTip(t("Phóng to hoặc thu nhỏ dải thời gian"))
         self.zoom_slider.valueChanged.connect(
             lambda v: self.canvas.set_zoom(v / 10))
         row.addWidget(self.zoom_slider, 1)

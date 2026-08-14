@@ -5,6 +5,7 @@ lớp trộn: nó chỉ chứa hành vi, còn mọi widget đều do trang chín
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from dataclasses import replace
 
 from autodub_gui.dub_constants import friendly_error
@@ -85,23 +86,23 @@ class VoiceAndExportMixin:
         cùng các tệp (dubbed_video.mp4, các đoạn giọng) nên cấm chạy chéo."""
         if (self._resynth_worker is not None
                 and self._resynth_worker.isRunning()):
-            TOASTS.warn("Đang đọc lại giọng, hãy đợi xong đã.")
+            TOASTS.warn(t("Đang đọc lại giọng, hãy đợi xong đã."))
             return True
         if (self._rebuild_worker is not None
                 and self._rebuild_worker.isRunning()):
-            TOASTS.warn("Đang xuất video, hãy đợi xong đã.")
+            TOASTS.warn(t("Đang xuất video, hãy đợi xong đã."))
             return True
         if (getattr(self, "_preview_seg_worker", None) is not None
                 and self._preview_seg_worker.isRunning()):
-            TOASTS.warn("Đang dựng đoạn xem thử, hãy đợi xong đã.")
+            TOASTS.warn(t("Đang dựng đoạn xem thử, hãy đợi xong đã."))
             return True
         if (getattr(self, "_export_subs_file_worker", None) is not None
                 and self._export_subs_file_worker.isRunning()):
-            TOASTS.warn("Đang xuất phụ đề, hãy đợi xong đã.")
+            TOASTS.warn(t("Đang xuất phụ đề, hãy đợi xong đã."))
             return True
         if (getattr(self, "_export_audio_worker", None) is not None
                 and self._export_audio_worker.isRunning()):
-            TOASTS.warn("Đang xuất âm thanh, hãy đợi xong đã.")
+            TOASTS.warn(t("Đang xuất âm thanh, hãy đợi xong đã."))
             return True
         return False
 
@@ -161,7 +162,7 @@ class VoiceAndExportMixin:
         self.voice_panel.finish_progress(
             f"Đã đọc lại {len(changed)} câu. Bấm Xuất video để ghép vào phim."
             if changed else "Không có câu nào cần đọc lại.")
-        TOASTS.success("Đã tạo xong giọng đọc mới.")
+        TOASTS.success(t("Đã tạo xong giọng đọc mới."))
 
     def _pin_project_voice(self, voice: str) -> None:
         """Ghi tên giọng đã dùng thật vào tùy chọn của dự án."""
@@ -236,12 +237,12 @@ class VoiceAndExportMixin:
             self._blur_regions = dialog.regions()
         if self.export_panel.subtitle.current_key() != "burn":
             self.export_panel.subtitle.set_key("burn")
-            TOASTS.info("Kiểu chữ tự chỉnh cần ghi thẳng vào hình, nên phụ đề "
-                        "đã chuyển sang Ghi thẳng vào hình.")
+            TOASTS.info(t("Kiểu chữ tự chỉnh cần ghi thẳng vào hình, nên phụ đề "
+                        "đã chuyển sang Ghi thẳng vào hình."))
         self._save_render_opts()
         self._apply_style_to_player()
-        TOASTS.info("Bấm «Ghi lại phụ đề vào video» để thấy kiểu chữ mới trên "
-                    "video ngay, không cần xuất lại cả phim.")
+        TOASTS.info(t("Bấm «Ghi lại phụ đề vào video» để thấy kiểu chữ mới trên "
+                    "video ngay, không cần xuất lại cả phim."))
 
     def _export(self) -> None:
         from autodub_gui.workers import RebuildWorker
@@ -318,8 +319,8 @@ class VoiceAndExportMixin:
             return
         self._flush_edits()
         if self.export_panel.subtitle.current_key() == "none":
-            TOASTS.warn("Kiểu phụ đề đang là Không gắn phụ đề — hãy chọn "
-                        "Ghi thẳng vào hình rồi bấm lại.")
+            TOASTS.warn(t("Kiểu phụ đề đang là Không gắn phụ đề — hãy chọn "
+                        "Ghi thẳng vào hình rồi bấm lại."))
             return
         worker = SubtitleWorker(
             self._render_settings(), self._work_dir, self.target_key(),
@@ -368,8 +369,8 @@ class VoiceAndExportMixin:
                 seg = self._segments[0]
             seg_id = int(seg.get("id", 0)) if seg else 0
         if seg_id <= 0:
-            TOASTS.warn("Chưa có câu nào để xem thử — hãy chọn một câu ở "
-                        "mục Phụ đề.")
+            TOASTS.warn(t("Chưa có câu nào để xem thử — hãy chọn một câu ở "
+                        "mục Phụ đề."))
             return
         if self._dirty_ids and seg_id in self._dirty_ids:
             TOASTS.warn(f"Câu {seg_id} vừa sửa chữ nhưng chưa đọc lại giọng — "
@@ -394,7 +395,7 @@ class VoiceAndExportMixin:
 
     def _on_preview_seg_done(self, path: str) -> None:
         self.export_panel.set_status("Đã dựng xong đoạn xem thử.")
-        TOASTS.success("Đoạn xem thử đã sẵn sàng.", action_label="Mở xem",
+        TOASTS.success(t("Đoạn xem thử đã sẵn sàng."), action_label="Mở xem",
                        on_action=lambda: open_file(path))
         open_file(path)
 
@@ -410,7 +411,7 @@ class VoiceAndExportMixin:
         self._refresh_banner()
         REGISTRY.finish_job(True)
         self.export_panel.set_status(f"Đã ghi phụ đề vào: {path}")
-        TOASTS.success("Phụ đề mới đã nằm trong video.",
+        TOASTS.success(t("Phụ đề mới đã nằm trong video."),
                        action_label="Mở video",
                        on_action=lambda: open_file(path))
         self._reload_player(path)
@@ -420,7 +421,7 @@ class VoiceAndExportMixin:
         self._refresh_banner()
         REGISTRY.finish_job(True)
         self.export_panel.set_status(f"Đã xuất xong: {path}")
-        TOASTS.success("Đã xuất video mới.", action_label="Mở video",
+        TOASTS.success(t("Đã xuất video mới."), action_label="Mở video",
                        on_action=lambda: open_file(path))
         self._reload_player(path)
         # Lượt xuất vừa ghi lại audio_vi_full.wav (và có thể cả nhạc nền đã
@@ -566,5 +567,5 @@ class VoiceAndExportMixin:
     def _on_export_audio_done(self, path: str) -> None:
         self.export_panel.set_status(f"Đã xuất: {path}")
         TOASTS.success(
-            "Đã lưu âm thanh MP3.", action_label="Mở tệp",
+            t("Đã lưu âm thanh MP3."), action_label="Mở tệp",
             on_action=lambda: open_file(path))

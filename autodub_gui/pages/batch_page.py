@@ -6,6 +6,7 @@ bộ nhớ. Điều này được nói rõ trên giao diện.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import json
 import os
 
@@ -186,11 +187,11 @@ class BatchPage(BasePage):
         self.dropzone.files_rejected.connect(self._add_files)
         inner.addWidget(self.dropzone)
 
-        self.options = CollapsibleSection("Áp dụng cho tất cả video")
+        self.options = CollapsibleSection(t("Áp dụng cho tất cả video"))
         self._build_options(self.options)
         inner.addWidget(self.options)
 
-        note = QLabel("Các video được xử lý lần lượt từng cái để máy không quá tải.")
+        note = QLabel(t("Các video được xử lý lần lượt từng cái để máy không quá tải."))
         note.setWordWrap(True)
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -226,11 +227,11 @@ class BatchPage(BasePage):
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
         row.addStretch()
-        self.btn_add = PrimaryButton("Thêm video")
-        self.btn_add.setToolTip("Chọn tệp từ máy, dán liên kết hoặc nhập từ "
-                                "tệp danh sách")
+        self.btn_add = PrimaryButton(t("Thêm video"))
+        self.btn_add.setToolTip(t("Chọn tệp từ máy, dán liên kết hoặc nhập từ "
+                                "tệp danh sách"))
         self.btn_add.clicked.connect(self._show_add_menu)
-        self.btn_clear = GhostButton("Xóa tất cả")
+        self.btn_clear = GhostButton(t("Xóa tất cả"))
         self.btn_clear.clicked.connect(self._clear_all)
         row.addWidget(self.btn_add)
         row.addWidget(self.btn_clear)
@@ -265,10 +266,10 @@ class BatchPage(BasePage):
             [self.opt_lang, self.opt_voice, self.opt_bg, self.opt_duck,
              self.opt_subtitle, self._build_style_block()]))
 
-        self.chk_audio_only = QCheckBox("Chỉ xuất âm thanh và phụ đề")
-        self.chk_reuse = QCheckBox("Giữ bộ giọng giữa các video để chạy nhanh hơn")
+        self.chk_audio_only = QCheckBox(t("Chỉ xuất âm thanh và phụ đề"))
+        self.chk_reuse = QCheckBox(t("Giữ bộ giọng giữa các video để chạy nhanh hơn"))
         self.chk_reuse.setChecked(True)
-        self.chk_retry = QCheckBox("Làm lại cả những video đã xong")
+        self.chk_retry = QCheckBox(t("Làm lại cả những video đã xong"))
         section.add_layout(self._grid(
             [self.chk_audio_only, self.chk_reuse, self.chk_retry]))
 
@@ -293,9 +294,9 @@ class BatchPage(BasePage):
         dành cho một dòng rồi cắt cụt phần chữ còn lại. Bản đầy đủ vẫn xem
         được ở chú giải.
         """
-        self.btn_style = GhostButton("Kiểu chữ và vùng che…")
+        self.btn_style = GhostButton(t("Kiểu chữ và vùng che…"))
         self.btn_style.clicked.connect(self._customize_all)
-        self.lbl_style = ElidedLabel("Kiểu mặc định cho cả danh sách")
+        self.lbl_style = ElidedLabel(t("Kiểu mặc định cho cả danh sách"))
         self.lbl_style.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -323,11 +324,11 @@ class BatchPage(BasePage):
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_LABEL}px; "
             f"background: transparent;")
         row.addWidget(self.summary, 1)
-        self.btn_stop = DangerButton("Dừng")
+        self.btn_stop = DangerButton(t("Dừng"))
         self.btn_stop.setToolTip(_PAUSE_TOOLTIP)
         self.btn_stop.setEnabled(False)
         self.btn_stop.clicked.connect(self._cancel)
-        self.btn_start = PrimaryButton("Bắt đầu tất cả")
+        self.btn_start = PrimaryButton(t("Bắt đầu tất cả"))
         self.btn_start.clicked.connect(self._start_all)
         row.addWidget(self.btn_stop)
         row.addWidget(self.btn_start)
@@ -358,7 +359,7 @@ class BatchPage(BasePage):
         if not ok or not url:
             return
         if not url.lower().startswith(("http://", "https://")):
-            TOASTS.warn("Liên kết phải bắt đầu bằng http:// hoặc https://")
+            TOASTS.warn(t("Liên kết phải bắt đầu bằng http:// hoặc https://"))
             return
         self._append([BatchItem(url=url)])
 
@@ -375,14 +376,14 @@ class BatchPage(BasePage):
             with open(path, encoding="utf-8") as f:
                 lines = f.read().splitlines()
         except OSError as e:
-            TOASTS.error("Không đọc được tệp danh sách.", detail=str(e))
+            TOASTS.error(t("Không đọc được tệp danh sách."), detail=str(e))
             return
         urls = [line.strip() for line in lines
                 if line.strip() and not line.strip().startswith("#")]
         urls = [u for u in urls if u.lower().startswith(("http://", "https://"))]
         if not urls:
-            TOASTS.warn("Tệp này không có liên kết nào hợp lệ. Mỗi dòng cần "
-                        "một liên kết bắt đầu bằng http:// hoặc https://")
+            TOASTS.warn(t("Tệp này không có liên kết nào hợp lệ. Mỗi dòng cần "
+                        "một liên kết bắt đầu bằng http:// hoặc https://"))
             return
         self._append([BatchItem(url=u) for u in urls])
         TOASTS.success(f"Đã thêm {len(urls)} liên kết từ tệp danh sách.")
@@ -424,7 +425,7 @@ class BatchPage(BasePage):
         if not self._items:
             return
         if self.is_running():
-            TOASTS.warn("Đang chạy hàng loạt, hãy dừng trước khi xóa danh sách.")
+            TOASTS.warn(t("Đang chạy hàng loạt, hãy dừng trước khi xóa danh sách."))
             return
         confirmed, _ = ConfirmDialog.ask(
             self, "Xóa danh sách",
@@ -465,7 +466,7 @@ class BatchPage(BasePage):
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_BODY}px; "
             f"font-weight: 500; background: transparent;")
         source = ElidedLabel(
-            "Tệp trên máy" if item.file_path else "Tải từ liên kết")
+            t("Tệp trên máy") if item.file_path else "Tải từ liên kết")
         source.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -579,8 +580,8 @@ class BatchPage(BasePage):
             + " — áp dụng cho cả danh sách")
         if self.opt_subtitle.current_key() != "burn":
             self.opt_subtitle.set_key("burn")
-            TOASTS.info("Kiểu chữ tự chỉnh cần ghi thẳng vào hình, nên phụ đề "
-                        "đã chuyển sang Ghi thẳng vào hình.")
+            TOASTS.info(t("Kiểu chữ tự chỉnh cần ghi thẳng vào hình, nên phụ đề "
+                        "đã chuyển sang Ghi thẳng vào hình."))
 
     # -- Chạy ----------------------------------------------------------
     def _template(self) -> DubRequest:
@@ -598,7 +599,7 @@ class BatchPage(BasePage):
 
     def _start_all(self) -> None:
         if not self._items:
-            TOASTS.warn("Hãy thêm ít nhất một video trước khi chạy.")
+            TOASTS.warn(t("Hãy thêm ít nhất một video trước khi chạy."))
             return
         self._launch(list(self._items))
 
@@ -647,7 +648,7 @@ class BatchPage(BasePage):
 
     def _launch(self, items: list[BatchItem]) -> None:
         if self.is_running():
-            TOASTS.warn("Đang có video chạy dở. Hãy đợi xong hoặc bấm Dừng.")
+            TOASTS.warn(t("Đang có video chạy dở. Hãy đợi xong hoặc bấm Dừng."))
             return
         if REGISTRY.is_busy():
             job = REGISTRY.current()
@@ -690,12 +691,12 @@ class BatchPage(BasePage):
             return
         self._worker.cancel()
         self.btn_stop.setEnabled(False)
-        self.btn_stop.setText("Đang dừng…")
+        self.btn_stop.setText(t("Đang dừng…"))
 
     def _set_running(self, running: bool) -> None:
         self.btn_start.setEnabled(not running and bool(self._items))
         self.btn_stop.setEnabled(running)
-        self.btn_stop.setText("Dừng")
+        self.btn_stop.setText(t("Dừng"))
         # Vẫn cho thêm video khi đang chạy (vào hàng chờ); chỉ khóa những gì
         # ảnh hưởng đến lượt đang chạy: xóa danh sách, kiểu chữ và tùy chọn.
         for widget in (self.btn_clear, self.btn_style,
@@ -795,8 +796,8 @@ class BatchPage(BasePage):
                 self._state[key] = PAUSED
         REGISTRY.finish_job(False, "bạn đã bấm dừng")
         self._refresh_table()
-        TOASTS.info("Đã dừng. Video đang dở sẽ chạy tiếp từ chỗ dừng khi bạn "
-                    "bấm chạy lại.")
+        TOASTS.info(t("Đã dừng. Video đang dở sẽ chạy tiếp từ chỗ dừng khi bạn "
+                    "bấm chạy lại."))
 
     def _on_progress_log(self, event) -> None:
         """Kể lại tiến trình bằng lời thường vào Nhật ký."""

@@ -20,6 +20,8 @@ import logging
 import re
 from collections.abc import Callable
 
+from autodub_gui.i18n import t
+
 #: Mức riêng cho dòng "đã xong" — chỉ dùng để tô màu trong khung Nhật ký,
 #: không bao giờ dùng để ghi log.
 SUCCESS = 25
@@ -98,8 +100,8 @@ class Narrator:
             total = getattr(event, "total", 0)
             if not template or not total:
                 return None
-            text = template.format(current=getattr(event, "current", 0),
-                                   total=total)
+            text = t(template).format(current=getattr(event, "current", 0),
+                                     total=total)
             return text, logging.INFO, True
 
         table, level = {
@@ -121,7 +123,7 @@ class Narrator:
         # chỉnh sửa xuất video nhiều lượt trên cùng một khung Nhật ký).
         if status in ("done", "error", "skip"):
             self._said.discard((step, "start"))
-        return text, level, False
+        return t(text), level, False
 
 
 # --- Bảng thông báo soạn sẵn -------------------------------------------------
@@ -144,7 +146,8 @@ def _asr_segment_line(match: re.Match) -> str:
     """
     sid, start, _end, text = match.groups()
     text = text.strip().rstrip(".…").strip()
-    return f"Câu {sid} · {_clock(start)} — {text}"
+    return t("Câu {sid} · {clock} — {text}",
+             sid=sid, clock=_clock(start), text=text)
 
 
 _Template = str | None | Callable[[re.Match], str]
@@ -376,9 +379,9 @@ def notice_for(message: str, levelno: int) -> tuple[str, int] | None:
             return template(match), level
         groups = [g for g in match.groups() if g is not None]
         try:
-            return template.format(*groups), level
+            return t(template).format(*groups), level
         except (IndexError, KeyError):
-            return template, level
+            return t(template), level
     if levelno < logging.WARNING:
         return None
     tidied = _tidy(text)
@@ -398,10 +401,11 @@ def error_line(message: str) -> tuple[str, int]:
     friendly = friendly_error(message or "")
     if friendly is not None:
         title, advice = friendly
-        return f"Dừng lại: {title}. {advice}", logging.ERROR
+        return t("Dừng lại: {title}. {advice}",
+                 title=t(title), advice=t(advice)), logging.ERROR
     notice = notice_for(message or "", logging.ERROR)
     if notice is not None:
-        return f"Dừng lại: {notice[0]}", logging.ERROR
-    return ("Dừng lại vì một lỗi ngoài dự tính — xem chi tiết ở hộp thoại "
-            "vừa hiện. Tiến độ đã lưu vẫn còn, bạn có thể chạy tiếp.",
+        return t("Dừng lại: {detail}", detail=notice[0]), logging.ERROR
+    return (t("Dừng lại vì một lỗi ngoài dự tính — xem chi tiết ở hộp thoại "
+              "vừa hiện. Tiến độ đã lưu vẫn còn, bạn có thể chạy tiếp."),
             logging.ERROR)

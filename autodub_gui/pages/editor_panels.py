@@ -5,6 +5,7 @@ khi dự án có nhiều câu, chỉ những câu đang nhìn thấy mới đư�
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
@@ -111,7 +112,7 @@ class SegmentRow(QWidget):
         # Chip giọng riêng — chỉ hiện khi câu này có giọng khác giọng chung.
         from PySide6.QtWidgets import QPushButton
         self._voice_chip = QPushButton(self._voice_override or "")
-        self._voice_chip.setToolTip("Giọng riêng của câu này — bấm để bỏ")
+        self._voice_chip.setToolTip(t("Giọng riêng của câu này — bấm để bỏ"))
         self._voice_chip.setCursor(Qt.CursorShape.PointingHandCursor)
         self._voice_chip.setStyleSheet(
             f"QPushButton {{ background: {tokens.BG_SELECTED_SOFT}; "
@@ -137,13 +138,13 @@ class SegmentRow(QWidget):
                                           self.editor.toPlainText()))
         root.addWidget(self.editor)
 
-        self.sub_caption = QLabel("Phụ đề riêng")
+        self.sub_caption = QLabel(t("Phụ đề riêng"))
         self.sub_caption.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_BADGE}px; "
             f"background: transparent;")
         self.sub_editor = self._text_box(
             str(segment.get(SUBTITLE_FIELD, "") or ""), tokens.TEXT_SECONDARY)
-        self.sub_editor.setPlaceholderText("Để trống là dùng y hệt lời đọc")
+        self.sub_editor.setPlaceholderText(t("Để trống là dùng y hệt lời đọc"))
         self.sub_editor.textChanged.connect(
             lambda: self.subtitle_edited.emit(self._id,
                                               self.sub_editor.toPlainText()))
@@ -275,7 +276,7 @@ class SubtitleListPanel(QWidget):
 
         head = QHBoxLayout()
         head.setSpacing(tokens.SP_2)
-        title = QLabel("Lời thoại và phụ đề")
+        title = QLabel(t("Lời thoại và phụ đề"))
         title.setObjectName("cardTitle")
         head.addWidget(title)
         head.addStretch()
@@ -290,11 +291,11 @@ class SubtitleListPanel(QWidget):
         self.search.search_changed.connect(self._apply_filter)
         root.addWidget(self.search)
 
-        self.chk_split = QCheckBox("Phụ đề viết riêng, khác lời đọc")
+        self.chk_split = QCheckBox(t("Phụ đề viết riêng, khác lời đọc"))
         self.chk_split.setToolTip(
-            "Bật khi bạn muốn chữ trên màn hình khác với chữ được đọc lên. "
+            t("Bật khi bạn muốn chữ trên màn hình khác với chữ được đọc lên. "
             "Sửa phụ đề riêng chỉ cần ghi lại phụ đề vào video, không phải "
-            "đọc lại giọng.")
+            "đọc lại giọng."))
         self.chk_split.toggled.connect(self._on_split_toggled)
         root.addWidget(self.chk_split)
 
@@ -307,7 +308,7 @@ class SubtitleListPanel(QWidget):
         self.list.currentRowChanged.connect(self._on_row_changed)
         root.addWidget(self.list, 1)
 
-        add_button = GhostButton("Thêm câu mới")
+        add_button = GhostButton(t("Thêm câu mới"))
         add_button.clicked.connect(self.add_requested.emit)
         root.addWidget(add_button)
 
@@ -437,7 +438,7 @@ class OverviewPanel(QScrollArea):
         self._layout.setSpacing(tokens.SP_3)
 
         self._rows: dict[str, ElidedLabel] = {}
-        info = CollapsibleSection("Thông tin dự án", expanded=True)
+        info = CollapsibleSection(t("Thông tin dự án"), expanded=True)
         for key, label in (("title", "Tên dự án"), ("path", "Thư mục"),
                            ("language", "Ngôn ngữ gốc"), ("voice", "Giọng đọc"),
                            ("segments", "Số câu thoại"),
@@ -447,9 +448,9 @@ class OverviewPanel(QScrollArea):
             info.add_layout(self._info_row(key, label))
         self._layout.addWidget(info)
 
-        self.quality = CollapsibleSection("Chất lượng bản lồng tiếng",
+        self.quality = CollapsibleSection(t("Chất lượng bản lồng tiếng"),
                                           expanded=True)
-        self.quality_label = QLabel("Chưa có số liệu.")
+        self.quality_label = QLabel(t("Chưa có số liệu."))
         self.quality_label.setWordWrap(True)
         self.quality_label.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_META}px; "
@@ -478,7 +479,7 @@ class OverviewPanel(QScrollArea):
         self.quality.add_widget(self.usage_label)
         self._layout.addWidget(self.quality)
 
-        actions = CollapsibleSection("Mở nhanh", expanded=True)
+        actions = CollapsibleSection(t("Mở nhanh"), expanded=True)
         for text, signal in (("Mở thư mục dự án", self.open_folder),
                              ("Mở tệp phụ đề", self.open_subtitle),
                              ("Mở thư mục tiêu đề và mô tả", self.open_youtube),
@@ -501,12 +502,12 @@ class OverviewPanel(QScrollArea):
         đã đoán ra. Người dùng sửa ở đây rồi dịch lại/xuất lại thì bản dịch
         dùng đúng thuật ngữ và xưng hô họ muốn, không phải đoán nữa.
         """
-        section = CollapsibleSection("Ngữ cảnh dịch của video này",
+        section = CollapsibleSection(t("Ngữ cảnh dịch của video này"),
                                      expanded=False)
         note = QLabel(
-            "App tự phân tích video để đoán chủ đề, xưng hô và thuật ngữ. "
+            t("App tự phân tích video để đoán chủ đề, xưng hô và thuật ngữ. "
             "Bạn có thể sửa lại cho đúng ý — bản dịch lại (nếu có) sẽ dùng "
-            "các thông tin này.")
+            "các thông tin này."))
         note.setWordWrap(True)
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -542,9 +543,9 @@ class OverviewPanel(QScrollArea):
             section.add_widget(box)
 
         row = QHBoxLayout()
-        save = GhostButton("Lưu ngữ cảnh")
-        save.setToolTip("Lưu vào dự án này. Lần dịch lại kế tiếp sẽ dùng "
-                        "đúng các thông tin trên.")
+        save = GhostButton(t("Lưu ngữ cảnh"))
+        save.setToolTip(t("Lưu vào dự án này. Lần dịch lại kế tiếp sẽ dùng "
+                        "đúng các thông tin trên."))
         save.clicked.connect(self._emit_context)
         row.addWidget(save)
         row.addStretch()
@@ -616,7 +617,7 @@ class OverviewPanel(QScrollArea):
         for seg in issues:
             item = QListWidgetItem(_issue_text(seg))
             item.setData(Qt.ItemDataRole.UserRole, int(seg["id"]))
-            item.setToolTip("Bấm để nhảy tới câu này trong mục Phụ đề")
+            item.setToolTip(t("Bấm để nhảy tới câu này trong mục Phụ đề"))
             self.issue_list.addItem(item)
         # Cao vừa đủ nội dung (tối đa ~8 dòng) — bảng Tổng quan tự cuộn.
         if issues:
@@ -702,9 +703,9 @@ class AudioPanel(CollapsibleSection):
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__("Âm thanh của dự án này", expanded=True, parent=parent)
-        self.postprocess = QCheckBox("Làm đều độ lớn giọng đọc")
+        self.postprocess = QCheckBox(t("Làm đều độ lớn giọng đọc"))
         self.postprocess.setToolTip(
-            "Cân bằng để câu nào cũng nghe rõ như nhau.")
+            t("Cân bằng để câu nào cũng nghe rõ như nhau."))
         self.loudness = LabeledSlider(
             "Độ lớn giọng đọc", -24.0, -10.0, 0.5,
             "Càng gần 0 thì giọng càng to.", " dB", decimals=1)
@@ -712,7 +713,7 @@ class AudioPanel(CollapsibleSection):
             "Giảm nhạc nền khi có lời", -24.0, 0.0, 0.5,
             "Nhạc nền tự nhỏ đi bấy nhiêu mỗi khi có lời thoại.",
             " dB", decimals=1)
-        self.soft_timing = QCheckBox("Tự căn lại thời điểm từng câu")
+        self.soft_timing = QCheckBox(t("Tự căn lại thời điểm từng câu"))
         self.drift = LabeledSlider(
             "Cho phép lệch tối đa", 0.0, 5.0, 0.1,
             "Mỗi câu được dịch đi nhiều nhất bấy nhiêu giây.",
@@ -761,9 +762,9 @@ class VoicePanel(CollapsibleSection):
 
         self.picker = VoicePicker("Giọng đọc của video này")
         self.picker.setToolTip(
-            "Đây là giọng video này đang dùng. Đổi giọng ở đây rồi bấm "
+            t("Đây là giọng video này đang dùng. Đổi giọng ở đây rồi bấm "
             "«Lưu tất cả và đọc lại» để đọc lại toàn bộ bằng giọng mới — "
-            "cài đặt chung không bị ảnh hưởng.")
+            "cài đặt chung không bị ảnh hưởng."))
         self.picker.changed.connect(self._on_voice_changed)
         self.picker.preview_requested.connect(self.preview_requested.emit)
         self.add_widget(self.picker)
@@ -785,9 +786,9 @@ class VoicePanel(CollapsibleSection):
 
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        self.btn_resynth = PrimaryButton("Lưu tất cả và đọc lại")
+        self.btn_resynth = PrimaryButton(t("Lưu tất cả và đọc lại"))
         self.btn_resynth.setToolTip(
-            "Lưu mọi câu bạn đã sửa rồi tạo lại giọng đọc cho những câu đó.")
+            t("Lưu mọi câu bạn đã sửa rồi tạo lại giọng đọc cho những câu đó."))
         self.btn_resynth.clicked.connect(self.resynth_all_requested.emit)
         row.addWidget(self.btn_resynth)
         row.addStretch()
@@ -883,7 +884,7 @@ class BackgroundPanel(CollapsibleSection):
     def set_separated(self, available: bool) -> None:
         """Cho biết dự án đã có bản nhạc nền tách sẵn hay chưa."""
         self.status.setText(
-            "Dự án này đã có bản nhạc nền tách sẵn, xuất lại sẽ rất nhanh."
+            t("Dự án này đã có bản nhạc nền tách sẵn, xuất lại sẽ rất nhanh.")
             if available else
             "Dự án này chưa tách nhạc nền. Chọn Tách giọng gốc sẽ mất thêm "
             "thời gian ở lần xuất tới.")
@@ -921,7 +922,7 @@ class ExportPanel(CollapsibleSection):
         self.add_widget(self.preset)
 
         row = QHBoxLayout()
-        style = GhostButton("Kiểu chữ và vùng che…")
+        style = GhostButton(t("Kiểu chữ và vùng che…"))
         style.clicked.connect(self.style_requested.emit)
         row.addWidget(style)
         row.addStretch()
@@ -934,21 +935,21 @@ class ExportPanel(CollapsibleSection):
             f"background: transparent;")
         self.add_widget(self.source_info)
 
-        self.btn_preview = GhostButton("Xem thử câu đang chọn")
+        self.btn_preview = GhostButton(t("Xem thử câu đang chọn"))
         self.btn_preview.setToolTip(
-            "Dựng nhanh vài giây quanh câu đang chọn (giọng + nhạc nền + "
-            "phụ đề như bản xuất) để kiểm tra trước khi xuất cả video.")
+            t("Dựng nhanh vài giây quanh câu đang chọn (giọng + nhạc nền + "
+            "phụ đề như bản xuất) để kiểm tra trước khi xuất cả video."))
         self.btn_preview.clicked.connect(self.preview_requested.emit)
-        self.btn_subtitles = GhostButton("Ghi lại phụ đề vào video")
+        self.btn_subtitles = GhostButton(t("Ghi lại phụ đề vào video"))
         self.btn_subtitles.setToolTip(
-            "Chỉ vẽ lại chữ lên video, giữ nguyên giọng đọc đã có. Nhanh hơn "
+            t("Chỉ vẽ lại chữ lên video, giữ nguyên giọng đọc đã có. Nhanh hơn "
             "nhiều so với xuất lại cả video, dùng khi bạn chỉ sửa chữ hoặc "
-            "đổi kiểu chữ.")
+            "đổi kiểu chữ."))
         self.btn_subtitles.clicked.connect(self.subtitles_requested.emit)
-        self.btn_export = PrimaryButton("Xuất video")
+        self.btn_export = PrimaryButton(t("Xuất video"))
         self.btn_export.setToolTip(
-            "Ghép lại cả âm thanh lẫn hình. Dùng khi bạn vừa đọc lại giọng "
-            "hoặc đổi nhạc nền.")
+            t("Ghép lại cả âm thanh lẫn hình. Dùng khi bạn vừa đọc lại giọng "
+            "hoặc đổi nhạc nền."))
         self.btn_export.clicked.connect(self.export_requested.emit)
         # Hai nút xếp DỌC: bảng bên phải có thể hẹp tới 280 điểm, đặt cạnh
         # nhau là nhãn dài («Ghi lại phụ đề vào video») bị ép cắt chữ.
@@ -970,7 +971,7 @@ class ExportPanel(CollapsibleSection):
         self.add_widget(self.status)
 
         # --- Xuất riêng phụ đề / âm thanh -----------------------------------
-        sep = QLabel("Xuất riêng")
+        sep = QLabel(t("Xuất riêng"))
         sep.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"font-weight: 600; background: transparent; "
@@ -978,20 +979,20 @@ class ExportPanel(CollapsibleSection):
             f"padding-top: {tokens.SP_2}px; margin-top: {tokens.SP_2}px;")
         self.add_widget(sep)
 
-        self.btn_export_srt = GhostButton("Tải xuống .SRT")
+        self.btn_export_srt = GhostButton(t("Tải xuống .SRT"))
         self.btn_export_srt.setToolTip(
-            "Xuất tệp phụ đề .srt ra máy (dùng được với CapCut, "
-            "Premiere, DaVinci Resolve…).")
+            t("Xuất tệp phụ đề .srt ra máy (dùng được với CapCut, "
+            "Premiere, DaVinci Resolve…)."))
         self.btn_export_srt.clicked.connect(self.export_srt_requested.emit)
 
-        self.btn_export_ass = GhostButton("Tải xuống .ASS")
+        self.btn_export_ass = GhostButton(t("Tải xuống .ASS"))
         self.btn_export_ass.setToolTip(
-            "Xuất tệp phụ đề .ass kiểu karaoke/cụm chữ.")
+            t("Xuất tệp phụ đề .ass kiểu karaoke/cụm chữ."))
         self.btn_export_ass.clicked.connect(self.export_ass_requested.emit)
 
-        self.btn_export_mp3 = GhostButton("Tải xuống MP3 lồng tiếng")
+        self.btn_export_mp3 = GhostButton(t("Tải xuống MP3 lồng tiếng"))
         self.btn_export_mp3.setToolTip(
-            "Xuất riêng bản âm thanh đã lồng tiếng thành tệp MP3.")
+            t("Xuất riêng bản âm thanh đã lồng tiếng thành tệp MP3."))
         self.btn_export_mp3.clicked.connect(self.export_audio_mp3_requested.emit)
 
         for button in (self.btn_export_srt, self.btn_export_ass,
@@ -1004,7 +1005,7 @@ class ExportPanel(CollapsibleSection):
 
         # --- Lịch sử bản xuất -----------------------------------------------
         self._hist_section = CollapsibleSection(
-            "Lịch sử bản xuất", expanded=False, parent=self)
+            t("Lịch sử bản xuất"), expanded=False, parent=self)
         self._hist_list = QListWidget()
         self._hist_list.setFixedHeight(120)
         self._hist_list.setStyleSheet(
@@ -1055,8 +1056,8 @@ class ExportPanel(CollapsibleSection):
                 f"{width} nhân {height} điểm ảnh, {fps:.0f} hình mỗi giây.")
         else:
             self.source_info.setText(
-                "Video kết quả giữ nguyên độ phân giải và số hình mỗi giây "
-                "của video gốc.")
+                t("Video kết quả giữ nguyên độ phân giải và số hình mỗi giây "
+                "của video gốc."))
 
     def set_running(self, running: bool, subtitles_only: bool = False) -> None:
         if subtitles_only:
@@ -1143,15 +1144,15 @@ class QCPanel(QWidget):
                                   tokens.SP_4, tokens.SP_4)
         layout.setSpacing(tokens.SP_3)
 
-        header = QLabel("Kiểm tra lỗi trước khi xuất")
+        header = QLabel(t("Kiểm tra lỗi trước khi xuất"))
         header.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_CARD_TITLE}px; "
             f"font-weight: 600; background: transparent;")
         layout.addWidget(header)
 
         hint = QLabel(
-            "Danh sách các vấn đề cần xem lại. Bấm vào từng dòng để nhảy tới "
-            "câu đó trong mục Phụ đề.")
+            t("Danh sách các vấn đề cần xem lại. Bấm vào từng dòng để nhảy tới "
+            "câu đó trong mục Phụ đề."))
         hint.setWordWrap(True)
         hint.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_META}px; "
@@ -1244,7 +1245,7 @@ class QCPanel(QWidget):
         # Tổng kết
         if not issues:
             self.summary.setText(
-                "Không phát hiện vấn đề. Video sẵn sàng xuất.")
+                t("Không phát hiện vấn đề. Video sẵn sàng xuất."))
             self.summary.setStyleSheet(
                 f"color: {tokens.SUCCESS}; font-size: {tokens.FS_META}px; "
                 f"font-weight: 600; background: transparent;")

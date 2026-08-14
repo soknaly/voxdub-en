@@ -10,6 +10,7 @@ lại sau mỗi việc chạy xong.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
 
@@ -55,7 +56,7 @@ class CreditWidget(QWidget):
         row.addWidget(self._label)
 
         self.setCursor(self.cursor())
-        self.setToolTip("Số Vox còn lại. Bấm để mở trang Tài khoản.")
+        self.setToolTip(t("Số Vox còn lại. Bấm để mở trang Tài khoản."))
         self._restyle()
 
     # -- Trạng thái ----------------------------------------------------
@@ -93,8 +94,8 @@ class CreditWidget(QWidget):
         else:
             # Mất mạng: giữ nguyên con số cũ và nói rõ nó có thể đã cũ, thay
             # vì hiện 0 Vox làm người dùng tưởng mình vừa mất sạch.
-            self.setToolTip("Chưa đọc lại được số dư (mất kết nối). "
-                            "Con số hiển thị là lần đọc gần nhất.")
+            self.setToolTip(t("Chưa đọc lại được số dư (mất kết nối). "
+                            "Con số hiển thị là lần đọc gần nhất."))
 
     # -- Hiển thị ------------------------------------------------------
 

@@ -7,6 +7,7 @@ Cho phép chọn dự án từ danh sách, hiển thị các chỉ số chất l
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import json
 import os
 
@@ -42,12 +43,12 @@ class QualityPage(BasePage):
                                 tokens.SP_6, tokens.SP_6)
         root.setSpacing(tokens.SP_4)
 
-        title = QLabel("Báo cáo chất lượng")
+        title = QLabel(t("Báo cáo chất lượng"))
         title.setObjectName("pageTitle")
         root.addWidget(title)
 
-        hint = QLabel("Xem chi tiết chất lượng xử lý của một dự án: "
-                      "câu dịch quá dài, timeline bị nén, token đã dùng.")
+        hint = QLabel(t("Xem chi tiết chất lượng xử lý của một dự án: "
+                      "câu dịch quá dài, timeline bị nén, token đã dùng."))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         root.addWidget(hint)
@@ -55,7 +56,7 @@ class QualityPage(BasePage):
         # Dropdown chọn dự án
         picker_row = QHBoxLayout()
         picker_row.setSpacing(tokens.SP_2)
-        picker_label = QLabel("Dự án:")
+        picker_label = QLabel(t("Dự án:"))
         picker_label.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_BODY}px;")
         self.project_combo = QComboBox()
@@ -80,7 +81,7 @@ class QualityPage(BasePage):
         self._body_layout.setContentsMargins(0, 0, 0, 0)
         self._body_layout.setSpacing(tokens.SP_3)
 
-        self._loading = LoadingState("Đang quét dự án...")
+        self._loading = LoadingState(t("Đang quét dự án..."))
         self._body_layout.addWidget(self._loading)
         self._body_layout.addStretch()
 
@@ -118,7 +119,7 @@ class QualityPage(BasePage):
 
         if not self._projects:
             empty = EmptyState(
-                "Chưa có báo cáo nào",
+                t("Chưa có báo cáo nào"),
                 "Tạo và hoàn thành một dự án để xem báo cáo chất lượng tại đây.")
             self._body_layout.insertWidget(0, empty)
             return
@@ -164,7 +165,7 @@ class QualityPage(BasePage):
                 w.deleteLater()
 
         if not self._current_report:
-            err = EmptyState("Báo cáo không hợp lệ",
+            err = EmptyState(t("Báo cáo không hợp lệ"),
                              "Không đọc được dữ liệu từ quality_report.json.")
             self._body_layout.insertWidget(0, err)
             return
@@ -189,7 +190,7 @@ class QualityPage(BasePage):
 
     def _build_overview(self, summary: dict) -> QWidget:
         card = Card(padding=tokens.SP_4, spacing=tokens.SP_3)
-        card.add_header("Tổng quan")
+        card.add_header(t("Tổng quan"))
 
         from PySide6.QtWidgets import QGridLayout
 
@@ -221,7 +222,7 @@ class QualityPage(BasePage):
 
     def _build_token_card(self, usage: dict) -> QWidget:
         card = Card(padding=tokens.SP_4, spacing=tokens.SP_2)
-        card.add_header("Token đã tiêu cho lượt dịch")
+        card.add_header(t("Token đã tiêu cho lượt dịch"))
 
         items = [
             ("Số lượt gọi", usage.get("requests", 0)),

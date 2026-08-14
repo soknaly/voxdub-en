@@ -18,6 +18,7 @@ real frame.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 import subprocess
 import tempfile
@@ -360,7 +361,7 @@ class StyleDialog(QDialog):
                  regions: list[dict] | None = None, parent=None,
                  preview_text: str = ""):
         super().__init__(parent)
-        self.setWindowTitle("Phụ đề & che chữ")
+        self.setWindowTitle(t("Phụ đề & che chữ"))
         # Đủ chỗ cho panel phải hiện trọn cả 3 nhóm không phải cuộn.
         self.resize(1150, 700)
         self.setMinimumSize(1050, 620)
@@ -401,8 +402,8 @@ class StyleDialog(QDialog):
         self.canvas.on_style_dragged = self._on_canvas_drag
         left.addWidget(self.canvas, 1)
         hint = QLabel(
-            "Kéo dòng phụ đề để đặt vị trí. "
-            "Kéo chuột trên hình để khoanh vùng che chữ (làm mờ suốt video)."
+            t("Kéo dòng phụ đề để đặt vị trí. "
+            "Kéo chuột trên hình để khoanh vùng che chữ (làm mờ suốt video).")
             + ("" if has_video else
                " Đang dùng khung mẫu — vùng che sẽ áp đúng lên video khi xử lý."))
         hint.setObjectName("hint")
@@ -446,18 +447,18 @@ class StyleDialog(QDialog):
         self.cb_font = QComboBox()
         self._populate_fonts()
         self.cb_font.setToolTip(
-            "Font trong nhóm 'Font của app' hiển thị đúng trên video ở mọi "
+            t("Font trong nhóm 'Font của app' hiển thị đúng trên video ở mọi "
             "máy (khuyên dùng).\n"
             "Thêm font mới: bấm nút + để mở thư mục font, thả file .ttf "
             "vào đó rồi mở lại hộp thoại này.\n"
             "Nguồn font miễn phí: fonts.google.com (lọc Language → "
-            "Vietnamese).")
+            "Vietnamese)."))
         self.btn_fonts_dir = QPushButton("+")
         self.btn_fonts_dir.setFixedWidth(28)
         self.btn_fonts_dir.setToolTip(
-            "Thêm font: mở thư mục font của app.\nThả file font (.ttf/.otf) "
+            t("Thêm font: mở thư mục font của app.\nThả file font (.ttf/.otf) "
             "vào đó rồi mở lại hộp thoại này là dùng được.\nTải font miễn "
-            "phí tại fonts.google.com (lọc Language → Vietnamese).")
+            "phí tại fonts.google.com (lọc Language → Vietnamese)."))
         self.btn_fonts_dir.clicked.connect(self._open_fonts_dir)
         font_row = QHBoxLayout()
         font_row.setSpacing(4)
@@ -465,26 +466,26 @@ class StyleDialog(QDialog):
         font_row.addWidget(self.btn_fonts_dir)
         self.sp_size = QSpinBox()
         self.sp_size.setRange(8, 120)
-        self.sp_size.setToolTip("Cỡ chữ — tự co giãn theo độ phân giải video")
+        self.sp_size.setToolTip(t("Cỡ chữ — tự co giãn theo độ phân giải video"))
         self.sp_outline = QSpinBox()
         self.sp_outline.setRange(0, 10)
-        self.sp_outline.setToolTip("Độ dày viền quanh chữ")
+        self.sp_outline.setToolTip(t("Độ dày viền quanh chữ"))
         # Cỡ chữ + viền chung một hàng cho gọn.
         size_row = QHBoxLayout()
         size_row.setSpacing(4)
         size_row.addWidget(self.sp_size, 1)
-        size_row.addWidget(QLabel("Viền"))
+        size_row.addWidget(QLabel(t("Viền")))
         size_row.addWidget(self.sp_outline, 1)
         # Chữ đậm + bóng đổ chung một hàng — đủ cặp thông số như Cài đặt.
-        self.chk_bold = QCheckBox("Chữ đậm")
-        self.chk_bold.setToolTip("Chữ đậm dễ đọc hơn khi xem trên điện thoại")
+        self.chk_bold = QCheckBox(t("Chữ đậm"))
+        self.chk_bold.setToolTip(t("Chữ đậm dễ đọc hơn khi xem trên điện thoại"))
         self.sp_shadow = QSpinBox()
         self.sp_shadow.setRange(0, 8)
-        self.sp_shadow.setToolTip("Bóng nhẹ phía sau chữ. Đặt 0 để tắt.")
+        self.sp_shadow.setToolTip(t("Bóng nhẹ phía sau chữ. Đặt 0 để tắt."))
         bold_row = QHBoxLayout()
         bold_row.setSpacing(4)
         bold_row.addWidget(self.chk_bold, 1)
-        bold_row.addWidget(QLabel("Bóng"))
+        bold_row.addWidget(QLabel(t("Bóng")))
         bold_row.addWidget(self.sp_shadow, 1)
         self.btn_color = QPushButton()
         self.btn_color.clicked.connect(lambda: self._pick_color("color"))
@@ -501,11 +502,11 @@ class StyleDialog(QDialog):
         polish_combo(self.cb_pos)
         self.sp_margin = QSpinBox()
         self.sp_margin.setRange(0, 280)
-        self.sp_margin.setToolTip("Khoảng cách tới mép trên/dưới của video")
+        self.sp_margin.setToolTip(t("Khoảng cách tới mép trên/dưới của video"))
         pos_row = QHBoxLayout()
         pos_row.setSpacing(4)
         pos_row.addWidget(self.cb_pos, 1)
-        pos_row.addWidget(QLabel("Lề"))
+        pos_row.addWidget(QLabel(t("Lề")))
         pos_row.addWidget(self.sp_margin, 1)
         # Nền sau chữ (BorderStyle=4): khối nền mờ giúp đọc trên nền rối.
         self.cb_box = QComboBox()
@@ -513,21 +514,21 @@ class StyleDialog(QDialog):
             self.cb_box.addItem(label, key)
         polish_combo(self.cb_box)
         self.cb_box.setToolTip(
-            "Khối nền mờ sau chữ giúp đọc được trên nền video nhiều chi "
-            "tiết.\nKhi bật nền thì viền và bóng chữ không dùng nữa.")
+            t("Khối nền mờ sau chữ giúp đọc được trên nền video nhiều chi "
+            "tiết.\nKhi bật nền thì viền và bóng chữ không dùng nữa."))
         self.btn_box_color = QPushButton()
-        self.btn_box_color.setToolTip("Màu của khối nền sau chữ")
+        self.btn_box_color.setToolTip(t("Màu của khối nền sau chữ"))
         self.btn_box_color.clicked.connect(
             lambda: self._pick_color("box_color"))
         self.sp_box_opacity = QSpinBox()
         self.sp_box_opacity.setRange(0, 100)
         self.sp_box_opacity.setSuffix("%")
         self.sp_box_opacity.setToolTip(
-            "Độ đục của nền: 0 là trong suốt hẳn, 100 là che kín hoàn toàn")
+            t("Độ đục của nền: 0 là trong suốt hẳn, 100 là che kín hoàn toàn"))
         box_row = QHBoxLayout()
         box_row.setSpacing(4)
         box_row.addWidget(self.btn_box_color, 1)
-        box_row.addWidget(QLabel("Đục"))
+        box_row.addWidget(QLabel(t("Đục")))
         box_row.addWidget(self.sp_box_opacity, 1)
         f.addRow("Font:", font_row)
         f.addRow("Cỡ chữ:", size_row)
@@ -548,47 +549,47 @@ class StyleDialog(QDialog):
             self.cb_display.addItem(label, key)
         polish_combo(self.cb_display)
         self.cb_display.setToolTip(
-            "Cụm chữ theo giọng đọc: chữ hiện từng cụm ngắn đúng nhịp lời "
+            t("Cụm chữ theo giọng đọc: chữ hiện từng cụm ngắn đúng nhịp lời "
             "thoại — hợp video đăng TikTok/Shorts.\nChỉ áp dụng khi chọn "
             "'Ghi phụ đề vào video'. File phụ đề thường (.srt) vẫn được "
-            "xuất kèm.")
+            "xuất kèm."))
         # Số chữ mỗi hàng cho phụ đề CẢ CÂU (0 = tự xuống dòng theo bề rộng).
         self.sp_line_words = QSpinBox()
         self.sp_line_words.setRange(0, 12)
         self.sp_line_words.setSpecialValueText("Tự động")
         self.sp_line_words.setToolTip(
-            "Số chữ tối đa trên một hàng phụ đề (chế độ Cả câu).\n"
+            t("Số chữ tối đa trên một hàng phụ đề (chế độ Cả câu).\n"
             "Tự động: xuống dòng theo bề rộng màn hình (khuyên dùng).\n"
-            "Chọn số nhỏ (4-6) cho video dọc TikTok để chữ không tràn mép.")
+            "Chọn số nhỏ (4-6) cho video dọc TikTok để chữ không tràn mép."))
         self.sp_max_lines = QSpinBox()
         self.sp_max_lines.setRange(1, 4)
         self.sp_max_lines.setToolTip(
-            "Mỗi lần hiện nhiều nhất bấy nhiêu dòng chữ")
+            t("Mỗi lần hiện nhiều nhất bấy nhiêu dòng chữ"))
         lines_row = QHBoxLayout()
         lines_row.setSpacing(4)
         lines_row.addWidget(self.sp_line_words, 1)
-        lines_row.addWidget(QLabel("Tối đa"))
+        lines_row.addWidget(QLabel(t("Tối đa")))
         lines_row.addWidget(self.sp_max_lines, 1)
-        self.chk_all_caps = QCheckBox("Viết hoa toàn bộ")
+        self.chk_all_caps = QCheckBox(t("Viết hoa toàn bộ"))
         self.chk_all_caps.setToolTip(
-            "Chữ hoa hết nhìn mạnh hơn nhưng đọc chậm hơn, hợp video ngắn")
+            t("Chữ hoa hết nhìn mạnh hơn nhưng đọc chậm hơn, hợp video ngắn"))
         self.cb_effect = QComboBox()
         for label, key in _EFFECTS:
             self.cb_effect.addItem(label, key)
         polish_combo(self.cb_effect)
         self.sp_words = QSpinBox()
         self.sp_words.setRange(1, 5)
-        self.sp_words.setToolTip("Số chữ hiện mỗi lần (2 = dồn dập, "
-                                 "3 = cân bằng)")
+        self.sp_words.setToolTip(t("Số chữ hiện mỗi lần (2 = dồn dập, "
+                                 "3 = cân bằng)"))
         self.btn_highlight = QPushButton()
-        self.btn_highlight.setToolTip("Màu của chữ đang được đọc "
-                                      "(hiệu ứng Đổi màu theo lời)")
+        self.btn_highlight.setToolTip(t("Màu của chữ đang được đọc "
+                                      "(hiệu ứng Đổi màu theo lời)"))
         self.btn_highlight.clicked.connect(
             lambda: self._pick_color("highlight_color"))
         words_row = QHBoxLayout()
         words_row.setSpacing(4)
         words_row.addWidget(self.sp_words, 1)
-        words_row.addWidget(QLabel("Màu nhấn"))
+        words_row.addWidget(QLabel(t("Màu nhấn")))
         words_row.addWidget(self.btn_highlight, 1)
         fd.addRow("Hiển thị:", self.cb_display)
         fd.addRow("Chữ mỗi hàng:", lines_row)
@@ -601,9 +602,9 @@ class StyleDialog(QDialog):
         b.setContentsMargins(0, 0, 0, 0)
         b.setSpacing(6)
         panel_l.addLayout(b)
-        self.btn_undo = QPushButton("Xoá vùng cuối")
+        self.btn_undo = QPushButton(t("Xoá vùng cuối"))
         self.btn_undo.clicked.connect(self.canvas.clear_last)
-        self.btn_clear = QPushButton("Xoá tất cả")
+        self.btn_clear = QPushButton(t("Xoá tất cả"))
         self.btn_clear.clicked.connect(self.canvas.clear_all)
         b.addWidget(self.btn_undo)
         b.addWidget(self.btn_clear)
@@ -614,7 +615,7 @@ class StyleDialog(QDialog):
         # --- Bottom: actions ---
         actions = QHBoxLayout()
         actions.addStretch()
-        btn_cancel = QPushButton("Huỷ")
+        btn_cancel = QPushButton(t("Huỷ"))
         btn_cancel.clicked.connect(self.reject)
         btn_ok = QPushButton("Xong")
         btn_ok.setObjectName("primary")

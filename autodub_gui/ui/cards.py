@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 
 from autodub_gui import icons, tokens
 from autodub_gui.formatting import format_duration
+from autodub_gui.i18n import t
 from autodub_gui.ui.badges import STATUS_KIND, StatusBadge
 from autodub_gui.ui.buttons import GhostButton, IconButton
 from autodub_gui.ui.labels import ElidedLabel
@@ -40,7 +41,7 @@ class Card(QFrame):
         """Thêm hàng tiêu đề, kèm một widget hành động ở bên phải nếu có."""
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        label = QLabel(title)
+        label = QLabel(t(title))
         label.setObjectName("cardTitle")
         row.addWidget(label)
         row.addStretch()
@@ -154,7 +155,7 @@ class StatCard(QWidget):
         top.addWidget(self.value)
         top.addStretch()
         root.addLayout(top)
-        caption = QLabel(label)
+        caption = QLabel(t(label))
         caption.setWordWrap(True)
         caption.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_BADGE}px; "
@@ -204,7 +205,7 @@ class ProcessingCard(Card):
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent, padding=tokens.SP_3, spacing=tokens.SP_2)
-        self.add_header("Dự án đang xử lý")
+        self.add_header(t("Dự án đang xử lý"))
 
         # Hai khối này nằm TRONG thẻ nên phải trong suốt: bảng kiểu chung đặt
         # nền cho mọi QWidget, giữ nguyên thì chúng vẽ ra một hình chữ nhật
@@ -253,10 +254,10 @@ class ProcessingCard(Card):
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
         foot.addWidget(self._eta, 1)
-        self._btn_details = GhostButton("Xem chi tiết")
+        self._btn_details = GhostButton(t("Xem chi tiết"))
         self._btn_details.clicked.connect(self.details_requested.emit)
         foot.addWidget(self._btn_details)
-        self._btn_stop = GhostButton("Dừng")
+        self._btn_stop = GhostButton(t("Dừng"))
         self._btn_stop.clicked.connect(self.stop_requested.emit)
         foot.addWidget(self._btn_stop)
         busy.addLayout(foot)
@@ -269,14 +270,14 @@ class ProcessingCard(Card):
         # của thẻ.
         idle.setContentsMargins(0, tokens.SP_3, 0, tokens.SP_2)
         idle.setSpacing(tokens.SP_3)
-        empty = QLabel("Chưa có dự án nào đang chạy")
+        empty = QLabel(t("Chưa có dự án nào đang chạy"))
         empty.setWordWrap(True)
         empty.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_LABEL}px; "
             f"background: transparent;")
         idle.addWidget(empty)
         btn_row = QHBoxLayout()
-        btn_new = GhostButton("Tạo dự án mới")
+        btn_new = GhostButton(t("Tạo dự án mới"))
         btn_new.clicked.connect(self.create_requested.emit)
         btn_row.addWidget(btn_new)
         btn_row.addStretch()
@@ -432,7 +433,7 @@ class QuickStartCard(QFrame):
             f"background: {bg_color}; border-radius: 18px;")
         root.addWidget(icon)
 
-        label = QLabel(title)
+        label = QLabel(t(title))
         label.setWordWrap(True)
         label.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_BODY}px; "
@@ -469,7 +470,7 @@ class SystemStatusCard(QFrame):
         root = QVBoxLayout(self)
         root.setContentsMargins(tokens.SP_3, 10, tokens.SP_3, 10)
         root.setSpacing(tokens.SP_2)
-        title = QLabel("Trạng thái hệ thống")
+        title = QLabel(t("Trạng thái hệ thống"))
         title.setWordWrap(True)
         title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
@@ -485,14 +486,14 @@ class SystemStatusCard(QFrame):
             dot.setStyleSheet(
                 f"color: {tokens.TEXT_DISABLED}; font-size: 9px; "
                 f"background: transparent;")
-            name = QLabel(self.LABELS[key])
+            name = QLabel(t(self.LABELS[key]))
             # Nhãn không được co lại, nếu không chữ sẽ bị cắt cụt.
             name.setSizePolicy(QSizePolicy.Policy.Fixed,
                                QSizePolicy.Policy.Preferred)
             name.setStyleSheet(
                 f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_BADGE}px; "
                 f"background: transparent;")
-            value = ElidedLabel("đang kiểm tra")
+            value = ElidedLabel(t("đang kiểm tra"))
             value.setAlignment(Qt.AlignmentFlag.AlignRight |
                                Qt.AlignmentFlag.AlignVCenter)
             value.setStyleSheet(
@@ -505,7 +506,7 @@ class SystemStatusCard(QFrame):
             self._values[key] = value
             self._dots[key] = dot
 
-        self._btn = GhostButton("Kiểm tra lại")
+        self._btn = GhostButton(t("Kiểm tra lại"))
         self._btn.clicked.connect(self.recheck_requested.emit)
         root.addWidget(self._btn)
 
@@ -515,7 +516,7 @@ class SystemStatusCard(QFrame):
             return
         color = (tokens.SUCCESS if ok else
                  tokens.WARNING if ok is None else tokens.DANGER)
-        self._values[key].setText(text)
+        self._values[key].setText(t(text))
         self._dots[key].setStyleSheet(
             f"color: {color}; font-size: 9px; background: transparent;")
 

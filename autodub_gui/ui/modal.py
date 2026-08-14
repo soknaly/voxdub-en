@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import icons, tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.buttons import (
     DangerButton, GhostButton, PrimaryButton, SecondaryButton,
 )
@@ -41,7 +42,7 @@ class ConfirmDialog(QDialog):
                  checkbox_label: str | None = None,
                  checkbox_checked: bool = True):
         super().__init__(parent)
-        self.setWindowTitle(title)
+        self.setWindowTitle(t(title))
         self.setModal(True)
         self.setMinimumWidth(_MIN_W)
         self.setMaximumWidth(_MAX_W)
@@ -63,12 +64,12 @@ class ConfirmDialog(QDialog):
 
         texts = QVBoxLayout()
         texts.setSpacing(tokens.SP_2)
-        title_label = QLabel(title)
+        title_label = QLabel(t(title))
         title_label.setWordWrap(True)
         title_label.setStyleSheet(
             f"color: {color}; font-size: {tokens.FS_CARD_TITLE}px; "
             f"font-weight: 700; background: transparent;")
-        message_label = QLabel(message)
+        message_label = QLabel(t(message))
         message_label.setWordWrap(True)
         message_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -81,7 +82,7 @@ class ConfirmDialog(QDialog):
         root.addLayout(head)
 
         if checkbox_label:
-            self._checkbox = QCheckBox(checkbox_label)
+            self._checkbox = QCheckBox(t(checkbox_label))
             self._checkbox.setChecked(checkbox_checked)
             root.addWidget(self._checkbox)
 
@@ -101,7 +102,7 @@ class ConfirmDialog(QDialog):
         buttons = QHBoxLayout()
         buttons.setSpacing(tokens.SP_2)
         if detail:
-            btn_detail = GhostButton("Chi tiết")
+            btn_detail = GhostButton(t("Chi tiết"))
             btn_detail.setCheckable(True)
             btn_detail.toggled.connect(self._toggle_detail)
             buttons.addWidget(btn_detail)
@@ -153,7 +154,7 @@ def confirm_discard(parent: QWidget | None, what: str) -> bool:
     """Hỏi trước khi bỏ những thay đổi chưa lưu."""
     accepted, _ = ConfirmDialog.ask(
         parent, "Còn thay đổi chưa lưu",
-        f"{what} đang có thay đổi chưa lưu. Nếu rời đi bây giờ, "
-        f"những thay đổi đó sẽ mất. Bạn vẫn muốn rời đi?",
+        t("{what} đang có thay đổi chưa lưu. Nếu rời đi bây giờ, "
+          "những thay đổi đó sẽ mất. Bạn vẫn muốn rời đi?", what=t(what)),
         kind="warning", confirm_label="Rời đi", cancel_label="Ở lại")
     return accepted

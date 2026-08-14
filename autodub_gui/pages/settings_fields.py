@@ -132,6 +132,10 @@ FIELDS: tuple[Field, ...] = (
           "Tên này hiện ở lời chào trên Trang chủ. Để trống thì dùng tên "
           "đăng nhập của máy.",
           placeholder="ví dụ: Dylan"),
+    Field("UI_LANGUAGE", COMBO, "Ngôn ngữ giao diện", TAB_BASIC, "Hiển thị",
+          "en",
+          "Đổi ngôn ngữ rồi lưu. Mở lại ứng dụng để áp dụng.",
+          options=[("English", "en"), ("Tiếng Việt", "vi")]),
 
     # (Thẻ Giọng đọc không khai báo ô ở đây — toàn bộ thẻ là thư viện giọng
     #  riêng, xem pages/voice_library.py. VIENEU_STYLE render trong đó.)

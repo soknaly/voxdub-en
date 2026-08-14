@@ -11,6 +11,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QPushButton, QWidget
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 
 
 class PillTabBar(QWidget):
@@ -32,7 +33,7 @@ class PillTabBar(QWidget):
 
     def add_tab(self, label: str, icon: QIcon | None = None) -> None:
         """Thêm một tab; tab đầu tiên tự được chọn."""
-        btn = QPushButton(label)
+        btn = QPushButton(t(label))
         btn.setObjectName("pillTab")
         btn.setCheckable(True)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -52,7 +53,7 @@ class PillTabBar(QWidget):
     def set_tab_text(self, index: int, label: str) -> None:
         """Đổi nhãn một tab — dùng khi nhãn mang số đếm thay đổi theo dữ liệu."""
         if 0 <= index < len(self._buttons):
-            self._buttons[index].setText(label)
+            self._buttons[index].setText(t(label))
 
     def set_current_index(self, index: int) -> None:
         """Chọn tab theo chỉ số và phát tín hiệu như khi người dùng bấm."""

@@ -110,10 +110,12 @@ def test_start_and_update_job(registry: RunRegistry) -> None:
     registry.start_job(ActiveJob(kind="dub", title="video thử"))
     registry.update_job(FakeEvent("acquire", "done"))
     registry.update_job(FakeEvent("tts", "progress", current=15, total=30))
+    from autodub_gui.i18n import t
+
     job = registry.current()
     assert job is not None
     assert job.step == "tts"
-    assert job.step_label == STEP_LABELS["tts"]
+    assert job.step_label == t(STEP_LABELS["tts"])
     assert job.percent == STEP_WEIGHTS["acquire"] + STEP_WEIGHTS["tts"] // 2
 
 

@@ -5,6 +5,7 @@ bằng hàm băm ổn định, nên mỗi giọng có một "vân sóng" riêng 
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import zlib
 
 from PySide6.QtCore import QPointF, QSize, Qt, Signal
@@ -123,13 +124,13 @@ class VoiceCard(QFrame):
         bottom = QHBoxLayout()
         bottom.setSpacing(tokens.SP_2)
         if self.voice.custom:
-            origin = QLabel("Giọng bạn thêm")
+            origin = QLabel(t("Giọng bạn thêm"))
             origin.setStyleSheet(
                 f"color: {tokens.ACCENT_PURPLE}; "
                 f"font-size: {tokens.FS_META}px; background: transparent;")
             bottom.addWidget(origin)
         bottom.addStretch()
-        self.btn_preview = GhostButton("Nghe thử")
+        self.btn_preview = GhostButton(t("Nghe thử"))
         # Chỉ nhận focus qua phím Tab: nút này bị khóa tạm trong lúc phát,
         # nếu nó đang giữ focus do cú bấm chuột thì Qt sẽ chuyển focus đi
         # nơi khác và lưới giọng tự cuộn theo — rất khó chịu.

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from autodub.config import Settings
 from autodub_gui import icons, theme, tokens
+from autodub_gui.i18n import t
 from autodub_gui.startup_check import check_startup
 from autodub_gui.run_state import REGISTRY
 from autodub_gui.shell import AppHeader, NotificationPopup, Sidebar
@@ -265,7 +266,7 @@ class MainWindow(QMainWindow):
             f"color: {tokens.TEXT_SECONDARY}; "
             f"border-top: 1px solid {tokens.BORDER_SUBTLE}; "
             f"font-size: {tokens.FS_LABEL}px; padding: 4px 12px; }}")
-        bar.showMessage("Sẵn sàng")
+        bar.showMessage(t("Sẵn sàng"))
 
     # -- Điều hướng ----------------------------------------------------
     def _ensure_page(self, row: int) -> QWidget:
@@ -345,7 +346,7 @@ class MainWindow(QMainWindow):
             page.open_requested.connect(self.open_editor)
         else:
             from autodub_gui.ui.empty import EmptyState
-            page = EmptyState("Trang không xác định", f"ROW={row}")
+            page = EmptyState(t("Trang không xác định"), f"ROW={row}")
         return page
 
     def switch_page(self, row: int) -> None:
@@ -392,7 +393,7 @@ class MainWindow(QMainWindow):
         self.header.setVisible(True)
         _row, _label, title, subtitle, _icon, _group = _PAGE_BY_ROW[row]
         from autodub_gui.shell import display_name
-        self.header.set_page(title.format(name=display_name()), subtitle)
+        self.header.set_page(t(title, name=display_name()), t(subtitle))
         self.header.set_actions(self._header_actions(row))
 
     def _header_actions(self, row: int) -> list[QWidget]:
@@ -401,9 +402,9 @@ class MainWindow(QMainWindow):
             return []
         from autodub_gui.ui.buttons import GhostButton, PrimaryButton
 
-        btn_import = GhostButton("Nhập video")
+        btn_import = GhostButton(t("Nhập video"))
         btn_import.clicked.connect(self._browse_home_video)
-        btn_new = PrimaryButton("+ Tạo dự án mới")
+        btn_new = PrimaryButton(t("+ Tạo dự án mới"))
         btn_new.clicked.connect(lambda: self._start_new_project())
         return [btn_import, btn_new]
 
@@ -440,11 +441,20 @@ class MainWindow(QMainWindow):
             page.focus_display_name()
 
     def _on_settings_saved(self) -> None:
-        TOASTS.success("Đã lưu cài đặt")
-        self.statusBar().showMessage("Đã lưu cài đặt", 4000)
+        TOASTS.success(t("Đã lưu cài đặt"))
+        self.statusBar().showMessage(t("Đã lưu cài đặt"), 4000)
         self.sidebar.refresh_name()
         self._apply_header(self._row_of(self.pages.currentWidget()))
         self.refresh_system_status()
+        from autodub_gui.env_store import read_env
+        from autodub_gui.i18n import language
+        saved = (read_env().get("UI_LANGUAGE") or "en").strip().lower()
+        if saved and saved != language():
+            ConfirmDialog.ask(
+                self, "Mở lại ứng dụng",
+                "Đổi ngôn ngữ giao diện sẽ có hiệu lực sau khi bạn đóng rồi "
+                "mở lại ứng dụng.",
+                kind="info", confirm_label="Đã hiểu", cancel_label="")
 
     # -- Trạng thái hệ thống -------------------------------------------
     def refresh_system_status(self) -> None:
@@ -502,7 +512,8 @@ class MainWindow(QMainWindow):
         from autodub_gui.system_open import open_url
 
         TOASTS.info(
-            f"Có bản VoxDub mới v{info.version} (bạn đang dùng v{APP_VERSION}).",
+            t("Có bản VoxDub mới v{version} (bạn đang dùng v{current}).",
+              version=info.version, current=APP_VERSION),
             action_label="Tải bản mới",
             on_action=lambda url=info.url: open_url(url))
 
@@ -528,9 +539,9 @@ class MainWindow(QMainWindow):
             return
 
         def _block(r) -> str:
-            text = f"• {r.title}: {r.message}"
+            text = f"• {t(r.title)}: {t(r.message)}"
             if r.advice:
-                text += f"\n  → {r.advice}"
+                text += f"\n  → {t(r.advice)}"
             return text
 
         if failures:
@@ -541,7 +552,7 @@ class MainWindow(QMainWindow):
                 "mục dưới đây rồi mở lại ứng dụng:\n\n" + body)
         else:
             for r in warns:
-                TOASTS.warn(f"{r.title}: {r.message}")
+                TOASTS.warn(f"{t(r.title)}: {t(r.message)}")
 
     # -- Thông báo -----------------------------------------------------
     def _show_notifications(self) -> None:

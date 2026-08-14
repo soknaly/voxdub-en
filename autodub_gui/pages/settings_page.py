@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import icons, tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.style import clear_background
 from autodub_gui.env_store import (
     bool_to_env, env_bool, env_to_multiline, multiline_to_env, read_env,
@@ -167,15 +168,15 @@ class SettingsPage(BasePage):
         layout.addWidget(widget)
 
         row = QHBoxLayout()
-        button = GhostButton("Mở thư mục phông chữ")
+        button = GhostButton(t("Mở thư mục phông chữ"))
         button.clicked.connect(lambda: self._open_path(fonts_dir()))
         row.addWidget(button)
         row.addStretch()
         layout.addLayout(row)
 
         note = QLabel(
-            "Thả tệp phông chữ đuôi .ttf vào thư mục này rồi mở lại cửa sổ — "
-            "phông mới sẽ xuất hiện trong danh sách."
+            t("Thả tệp phông chữ đuôi .ttf vào thư mục này rồi mở lại cửa sổ — "
+            "phông mới sẽ xuất hiện trong danh sách.")
             if has_app_fonts() else
             "Thư mục phông chữ đang trống. Hãy thả ít nhất một tệp .ttf vào "
             "đó rồi mở lại cửa sổ, nếu không phụ đề sẽ không hiện đúng chữ "
@@ -189,8 +190,8 @@ class SettingsPage(BasePage):
         return holder
 
     def _build_check(self, item: spec.Field) -> QWidget:
-        box = QCheckBox(item.label)
-        box.setToolTip(item.hint)
+        box = QCheckBox(t(item.label))
+        box.setToolTip(t(item.hint))
         box.toggled.connect(self._mark_dirty)
         return box
 
@@ -260,12 +261,12 @@ class SettingsPage(BasePage):
     def _build_footer(self) -> QHBoxLayout:
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        self.btn_defaults = GhostButton("Khôi phục mặc định")
+        self.btn_defaults = GhostButton(t("Khôi phục mặc định"))
         self.btn_defaults.clicked.connect(self._restore_defaults)
-        self.btn_cancel = GhostButton("Hủy")
+        self.btn_cancel = GhostButton(t("Hủy"))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self._cancel_changes)
-        self.btn_save = PrimaryButton("Lưu cài đặt")
+        self.btn_save = PrimaryButton(t("Lưu cài đặt"))
         self.btn_save.clicked.connect(self.save)
         row.addWidget(self.btn_defaults)
         row.addStretch()
@@ -400,7 +401,7 @@ class SettingsPage(BasePage):
         for item in self._own_fields():
             self._set_value(item, self._snapshot.get(item.key, item.default))
         self._set_dirty(False)
-        TOASTS.info("Đã quay về giá trị đã lưu lần trước.")
+        TOASTS.info(t("Đã quay về giá trị đã lưu lần trước."))
 
     def _restore_defaults(self) -> None:
         confirmed, _ = ConfirmDialog.ask(
@@ -413,7 +414,7 @@ class SettingsPage(BasePage):
         for item in self._own_fields():
             self._set_value(item, item.default)
         self._set_dirty(True)
-        TOASTS.info("Đã nạp giá trị mặc định — bấm Lưu cài đặt để áp dụng.")
+        TOASTS.info(t("Đã nạp giá trị mặc định — bấm Lưu cài đặt để áp dụng."))
 
     # -- Theo dõi thay đổi ---------------------------------------------
     def _mark_dirty(self, *_args) -> None:
@@ -422,7 +423,7 @@ class SettingsPage(BasePage):
     def _set_dirty(self, dirty: bool) -> None:
         self._dirty = dirty
         self.btn_cancel.setEnabled(dirty)
-        self.btn_save.setText("Lưu cài đặt" + (" •" if dirty else ""))
+        self.btn_save.setText(t("Lưu cài đặt") + (" •" if dirty else ""))
 
     def has_unsaved_changes(self) -> bool:
         return self._dirty

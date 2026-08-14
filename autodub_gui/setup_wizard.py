@@ -7,6 +7,7 @@ Giao diện:  Stepper 5 bước → QStackedWidget 6 trang → footer Back/Skip/
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 import shutil
 
@@ -126,7 +127,7 @@ class _InstallPage(QWidget):
                 f"background: transparent;")
             layout.addWidget(lbl_sub)
 
-        self._status_label = QLabel("Đang chuẩn bị…")
+        self._status_label = QLabel(t("Đang chuẩn bị…"))
         self._status_label.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -160,7 +161,7 @@ class _InstallPage(QWidget):
             f"padding: 6px; }}")
         layout.addWidget(self._log)
 
-        self._retry_btn = SecondaryButton("Thử lại")
+        self._retry_btn = SecondaryButton(t("Thử lại"))
         self._retry_btn.setVisible(False)
         layout.addWidget(self._retry_btn, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addStretch()
@@ -218,7 +219,7 @@ class _WelcomePage(QWidget):
         icon_lbl.setPixmap(icons.brand_logo(48).pixmap(48, 48))
         layout.addWidget(icon_lbl, 0, Qt.AlignmentFlag.AlignHCenter)
 
-        title = QLabel("Chào mừng đến VoxDub Studio!")
+        title = QLabel(t("Chào mừng đến VoxDub Studio!"))
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: 22px; "
@@ -226,8 +227,8 @@ class _WelcomePage(QWidget):
         layout.addWidget(title)
 
         tagline = QLabel(
-            "Ứng dụng tự động lồng tiếng video sang tiếng Việt\n"
-            "Tách nhạc nền · Nhận dạng giọng nói · Dịch · Đọc bằng giọng Việt tự nhiên")
+            t("Ứng dụng tự động lồng tiếng video sang tiếng Việt\n"
+            "Tách nhạc nền · Nhận dạng giọng nói · Dịch · Đọc bằng giọng Việt tự nhiên"))
         tagline.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         tagline.setWordWrap(True)
         tagline.setStyleSheet(
@@ -246,7 +247,7 @@ class _WelcomePage(QWidget):
                                        tokens.SP_5, tokens.SP_4)
         card_layout.setSpacing(tokens.SP_2)
 
-        card_title = QLabel("Wizard sẽ tự động cài 3 thành phần:")
+        card_title = QLabel(t("Wizard sẽ tự động cài 3 thành phần:"))
         card_title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
@@ -277,7 +278,7 @@ class _WelcomePage(QWidget):
             row.addWidget(size_lbl)
             card_layout.addLayout(row)
 
-        note = QLabel("Ước tính: 15-20 phút tuỳ tốc độ mạng")
+        note = QLabel(t("Ước tính: 15-20 phút tuỳ tốc độ mạng"))
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -302,16 +303,16 @@ class _ApiKeyPage(QWidget):
                                   tokens.SP_6, tokens.SP_4)
         layout.setSpacing(tokens.SP_3)
 
-        title = QLabel("Kích hoạt VoxDub")
+        title = QLabel(t("Kích hoạt VoxDub"))
         title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_SECTION}px; "
             f"font-weight: 700; background: transparent;")
         layout.addWidget(title)
 
         sub = QLabel(
-            "Máy này đã được tặng Vox dùng thử, bạn dùng ngay được. Nếu đã "
+            t("Máy này đã được tặng Vox dùng thử, bạn dùng ngay được. Nếu đã "
             "mua thêm và có mã kích hoạt thì dán vào đây — hoặc bỏ qua rồi "
-            "nhập sau ở trang Tài khoản.")
+            "nhập sau ở trang Tài khoản."))
         sub.setWordWrap(True)
         sub.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_BODY}px; "
@@ -327,15 +328,15 @@ class _ApiKeyPage(QWidget):
                                        tokens.SP_5, tokens.SP_4)
         card_layout.setSpacing(tokens.SP_2)
 
-        card_title = QLabel("Mã kích hoạt")
+        card_title = QLabel(t("Mã kích hoạt"))
         card_title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
         card_layout.addWidget(card_title)
 
         desc = QLabel(
-            "Mã có trong email đơn hàng, dạng VOX-XXXX-XXXX-XXXX.\n"
-            "Mỗi mã chỉ kích hoạt được một lần trên một máy.")
+            t("Mã có trong email đơn hàng, dạng VOX-XXXX-XXXX-XXXX.\n"
+            "Mỗi mã chỉ kích hoạt được một lần trên một máy."))
         desc.setWordWrap(True)
         desc.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_META}px; "
@@ -390,7 +391,7 @@ class _DonePage(QWidget):
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(icon_lbl)
 
-        title = QLabel("Cài đặt hoàn tất!")
+        title = QLabel(t("Cài đặt hoàn tất!"))
         title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         title.setStyleSheet(
             f"color: {tokens.SUCCESS}; font-size: 22px; "
@@ -427,7 +428,7 @@ class SetupWizard(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Thiết lập VoxDub Studio")
+        self.setWindowTitle(t("Thiết lập VoxDub Studio"))
         self.setModal(True)
         self.setMinimumSize(_MIN_W, _MIN_H)
         self.resize(_MIN_W, _MIN_H)
@@ -486,19 +487,19 @@ class SetupWizard(QDialog):
                                   tokens.SP_6, tokens.SP_4)
         footer.setSpacing(tokens.SP_2)
 
-        self._btn_back = GhostButton("← Quay lại")
+        self._btn_back = GhostButton(t("← Quay lại"))
         self._btn_back.setVisible(False)
         self._btn_back.clicked.connect(self._go_back)
         footer.addWidget(self._btn_back)
 
         footer.addStretch()
 
-        self._btn_skip = SecondaryButton("Bỏ qua bước này")
+        self._btn_skip = SecondaryButton(t("Bỏ qua bước này"))
         self._btn_skip.setVisible(False)
         self._btn_skip.clicked.connect(self._skip_step)
         footer.addWidget(self._btn_skip)
 
-        self._btn_next = PrimaryButton("Bắt đầu cài đặt →")
+        self._btn_next = PrimaryButton(t("Bắt đầu cài đặt →"))
         self._btn_next.setDefault(True)
         self._btn_next.clicked.connect(self._next_or_start)
         footer.addWidget(self._btn_next)
@@ -536,21 +537,21 @@ class SetupWizard(QDialog):
         self._btn_back.setVisible(is_apikey)
 
         if is_welcome:
-            self._btn_next.setText("Bắt đầu cài đặt →")
+            self._btn_next.setText(t("Bắt đầu cài đặt →"))
             self._btn_skip.setVisible(False)
         elif is_done:
-            self._btn_next.setText("Bắt đầu dùng VoxDub Studio")
+            self._btn_next.setText(t("Bắt đầu dùng VoxDub Studio"))
             self._btn_skip.setVisible(False)
             self._stepper.mark_all_done()
         elif page_idx in (_PAGE_FFMPEG, _PAGE_VIENEU, _PAGE_WHISPER):
-            self._btn_next.setText("Tiếp theo →")
+            self._btn_next.setText(t("Tiếp theo →"))
             self._btn_next.setEnabled(False)
             self._btn_skip.setVisible(True)
         elif is_apikey:
-            self._btn_next.setText("Lưu và tiếp theo →")
+            self._btn_next.setText(t("Lưu và tiếp theo →"))
             self._btn_next.setEnabled(True)
             self._btn_skip.setVisible(True)
-            self._btn_skip.setText("Bỏ qua")
+            self._btn_skip.setText(t("Bỏ qua"))
 
     def _next_or_start(self) -> None:
         cur = self._current()
