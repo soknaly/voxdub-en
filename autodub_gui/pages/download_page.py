@@ -1,6 +1,7 @@
 """Trang Tải xuống: chỉ tải video về máy, không lồng tiếng."""
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 
 from PySide6.QtCore import Qt, Signal
@@ -95,25 +96,25 @@ class DownloadPage(BasePage):
 
     def _build_input_card(self) -> QWidget:
         card = Card(padding=tokens.SP_4)
-        card.add_header("Liên kết cần tải")
+        card.add_header(t("Liên kết cần tải"))
         self.urls_edit = QPlainTextEdit()
         self.urls_edit.setPlaceholderText(
-            "Mỗi dòng một liên kết. Dòng bắt đầu bằng dấu thăng sẽ bị bỏ qua.\n"
+            t("Mỗi dòng một liên kết. Dòng bắt đầu bằng dấu thăng sẽ bị bỏ qua.\n"
             "https://www.youtube.com/watch?v=...\n"
-            "https://v.douyin.com/...")
+            "https://v.douyin.com/..."))
         self.urls_edit.setMinimumHeight(_INPUT_MIN_H)
         self.urls_edit.setMaximumHeight(_INPUT_MAX_H)
         card.body.addWidget(self.urls_edit)
 
         helper = QHBoxLayout()
         helper.setSpacing(tokens.SP_2)
-        paste = GhostButton("Dán từ bộ nhớ tạm")
-        paste.setToolTip("Dán nội dung bạn vừa sao chép vào ô liên kết")
+        paste = GhostButton(t("Dán từ bộ nhớ tạm"))
+        paste.setToolTip(t("Dán nội dung bạn vừa sao chép vào ô liên kết"))
         paste.clicked.connect(self._paste_clipboard)
-        import_file = GhostButton("Nhập từ tệp danh sách")
-        import_file.setToolTip("Đọc một tệp chữ, mỗi dòng một liên kết")
+        import_file = GhostButton(t("Nhập từ tệp danh sách"))
+        import_file.setToolTip(t("Đọc một tệp chữ, mỗi dòng một liên kết"))
         import_file.clicked.connect(self._import_list)
-        clear = GhostButton("Xóa hết")
+        clear = GhostButton(t("Xóa hết"))
         clear.clicked.connect(self.urls_edit.clear)
         helper.addWidget(paste)
         helper.addWidget(import_file)
@@ -143,12 +144,12 @@ class DownloadPage(BasePage):
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_LABEL}px; "
             f"background: transparent;")
         row.addWidget(self.summary, 1)
-        open_button = GhostButton("Mở thư mục lưu")
+        open_button = GhostButton(t("Mở thư mục lưu"))
         open_button.clicked.connect(self._open_output)
-        self.btn_stop = DangerButton("Dừng")
+        self.btn_stop = DangerButton(t("Dừng"))
         self.btn_stop.setEnabled(False)
         self.btn_stop.clicked.connect(self._cancel)
-        self.btn_start = PrimaryButton("Tải xuống")
+        self.btn_start = PrimaryButton(t("Tải xuống"))
         self.btn_start.clicked.connect(self._start)
         row.addWidget(open_button)
         row.addWidget(self.btn_stop)
@@ -159,7 +160,7 @@ class DownloadPage(BasePage):
     def _paste_clipboard(self) -> None:
         text = QApplication.clipboard().text().strip()
         if not text:
-            TOASTS.warn("Bộ nhớ tạm đang trống, chưa có gì để dán.")
+            TOASTS.warn(t("Bộ nhớ tạm đang trống, chưa có gì để dán."))
             return
         current = self.urls_edit.toPlainText().rstrip()
         self.urls_edit.setPlainText(f"{current}\n{text}".strip())
@@ -176,11 +177,11 @@ class DownloadPage(BasePage):
             with open(path, encoding="utf-8") as f:
                 content = f.read()
         except OSError as e:
-            TOASTS.error("Không đọc được tệp danh sách.", detail=str(e))
+            TOASTS.error(t("Không đọc được tệp danh sách."), detail=str(e))
             return
         current = self.urls_edit.toPlainText().rstrip()
         self.urls_edit.setPlainText(f"{current}\n{content}".strip())
-        TOASTS.success("Đã nạp danh sách liên kết từ tệp.")
+        TOASTS.success(t("Đã nạp danh sách liên kết từ tệp."))
 
     def _collect_urls(self) -> list[str]:
         """Lọc lấy các liên kết hợp lệ, bỏ dòng trống và dòng ghi chú."""
@@ -223,8 +224,8 @@ class DownloadPage(BasePage):
             return
         urls = self._collect_urls()
         if not urls:
-            TOASTS.warn("Chưa có liên kết nào hợp lệ. Mỗi dòng cần một liên "
-                        "kết bắt đầu bằng http:// hoặc https://")
+            TOASTS.warn(t("Chưa có liên kết nào hợp lệ. Mỗi dòng cần một liên "
+                        "kết bắt đầu bằng http:// hoặc https://"))
             return
         if not self._confirm_disclaimer():
             return
@@ -255,12 +256,12 @@ class DownloadPage(BasePage):
             return
         self._worker.cancel()
         self.btn_stop.setEnabled(False)
-        self.btn_stop.setText("Đang dừng…")
+        self.btn_stop.setText(t("Đang dừng…"))
 
     def _set_running(self, running: bool) -> None:
         self.btn_start.set_loading(running, "Đang tải")
         self.btn_stop.setEnabled(running)
-        self.btn_stop.setText("Dừng")
+        self.btn_stop.setText(t("Dừng"))
         self.urls_edit.setReadOnly(running)
 
     def _on_item_status(self, _index: int, _total: int, url: str,
@@ -290,7 +291,7 @@ class DownloadPage(BasePage):
         import logging as _log
         REGISTRY.finish_job(False, "bạn đã bấm dừng")
         self.log.append_log("Đã dừng theo yêu cầu của bạn.", _log.WARNING)
-        TOASTS.info("Đã dừng tải. Những video tải xong vẫn còn trên máy.")
+        TOASTS.info(t("Đã dừng tải. Những video tải xong vẫn còn trên máy."))
 
     # -- Bảng ----------------------------------------------------------
     def _refresh_table(self) -> None:

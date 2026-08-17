@@ -5,6 +5,7 @@ bên và quay lại được ngay khi đóng.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
@@ -55,7 +56,7 @@ class DetachedVideoWindow(QDialog):
         self.item = QGraphicsVideoItem() if HAS_MULTIMEDIA else None
         if self.item is not None:
             self.scene.addItem(self.item)
-        self.setToolTip("Bấm Esc hoặc nhấn đúp để đóng cửa sổ này")
+        self.setToolTip(t("Bấm Esc hoặc nhấn đúp để đóng cửa sổ này"))
 
     def show_video(self) -> None:
         """Chuyển luồng hình ảnh sang cửa sổ này rồi mở nó."""

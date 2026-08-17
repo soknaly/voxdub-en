@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 
 _ICON_BTN_SIZE = 36
 _SPIN_FRAMES = ("Đang xử lý.", "Đang xử lý..", "Đang xử lý...")
@@ -22,17 +23,18 @@ class _BaseButton(QPushButton):
     """Nút có sẵn trạng thái đang chạy: khóa nút và đổi nhãn thành dấu chấm."""
 
     def __init__(self, text: str = "", parent: QWidget | None = None):
-        super().__init__(text, parent)
+        super().__init__(t(text), parent)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Policy.Minimum,
                            QSizePolicy.Policy.Fixed)
-        self._idle_text = text
-        self._busy_text = _SPIN_FRAMES[0]
+        self._idle_text = t(text)
+        self._busy_text = t(_SPIN_FRAMES[0])
         self._loading = False
         self._timer_id = 0
         self._frame = 0
 
     def setText(self, text: str) -> None:  # noqa: N802 — theo quy ước của Qt
+        text = t(text)
         if not self._loading:
             self._idle_text = text
         super().setText(text)
@@ -48,7 +50,7 @@ class _BaseButton(QPushButton):
         self._loading = loading
         if loading:
             self._frame = 0
-            self._busy_text = text or _SPIN_FRAMES[0]
+            self._busy_text = t(text or _SPIN_FRAMES[0])
             super().setText(self._busy_text)
             self.setEnabled(False)
             self._timer_id = self.startTimer(_SPIN_INTERVAL_MS)
@@ -124,8 +126,8 @@ class IconButton(QPushButton):
         # Biểu tượng vuông — đây là trường hợp duy nhất được phép đặt
         # kích thước cứng, vì ô này không chứa chữ.
         self.setFixedSize(size, size)
-        self.setToolTip(tooltip)
-        self.setAccessibleName(tooltip)
+        self.setToolTip(t(tooltip))
+        self.setAccessibleName(t(tooltip))
         self.setCheckable(checkable)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
@@ -151,7 +153,7 @@ class SegmentedControl(QWidget):
         layout.setSpacing(0)
         last = len(self._options) - 1
         for i, (label, _key) in enumerate(self._options):
-            btn = QPushButton(label)
+            btn = QPushButton(t(label))
             btn.setObjectName("segment")
             btn.setCheckable(True)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)

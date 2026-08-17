@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.effects import soft_shadow
 
 _WIDTH = 340
@@ -55,7 +56,7 @@ class _Toast(QFrame):
 
         top = QHBoxLayout()
         top.setSpacing(tokens.SP_2)
-        label = QLabel(text)
+        label = QLabel(t(text))
         label.setWordWrap(True)
         label.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
@@ -65,7 +66,7 @@ class _Toast(QFrame):
         close = QPushButton("×")   # dấu nhân — ký tự chữ, không phải biểu tượng cảm xúc
         close.setObjectName("iconbtn")
         close.setFixedSize(22, 22)
-        close.setToolTip("Đóng thông báo")
+        close.setToolTip(t("Đóng thông báo"))
         close.setCursor(Qt.CursorShape.PointingHandCursor)
         close.clicked.connect(self.dismiss)
         top.addWidget(close, 0, Qt.AlignmentFlag.AlignTop)
@@ -76,12 +77,12 @@ class _Toast(QFrame):
             row.setSpacing(tokens.SP_2)
             row.addStretch()
             if detail:
-                btn_detail = QPushButton("Chi tiết")
+                btn_detail = QPushButton(t("Chi tiết"))
                 btn_detail.setObjectName("ghost")
                 btn_detail.clicked.connect(lambda: self._show_detail(text, detail))
                 row.addWidget(btn_detail)
             if action_label and on_action is not None:
-                btn = QPushButton(action_label)
+                btn = QPushButton(t(action_label))
                 btn.setObjectName("ghost")
                 btn.clicked.connect(lambda: (self.dismiss(), on_action()))
                 row.addWidget(btn)

@@ -5,6 +5,7 @@ dài được rút gọn kèm chú giải giữ nguyên văn.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from dataclasses import dataclass, field
 
 from PySide6.QtCore import Qt, Signal
@@ -72,7 +73,7 @@ class DataTable(QStackedWidget):
                     i, QHeaderView.ResizeMode.ResizeToContents)
 
         self.empty = EmptyState(empty_title, empty_description, empty_action)
-        self.loading = LoadingState("Đang tải danh sách")
+        self.loading = LoadingState(t("Đang tải danh sách"))
         self.error = ErrorState()
         for widget in (self.table, self.empty, self.loading, self.error):
             self.addWidget(widget)

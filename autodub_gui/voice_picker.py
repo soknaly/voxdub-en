@@ -7,6 +7,7 @@ thị với thư viện giọng trong Cài đặt, nên chọn giọng ở đâu
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
@@ -29,12 +30,12 @@ def _tag_text(voice) -> str:
     """Dòng mô tả ngắn dưới tên: Nữ · Miền Bắc · Kể chuyện."""
     from autodub.speech.tts.voices import COUNTRIES, GENDERS, STYLES
 
-    gender = {k: t for t, k in GENDERS}.get(voice.gender, "")
-    country = ({k: t for t, k in COUNTRIES}.get(voice.country, "")
+    gender = t({k: label for label, k in GENDERS}.get(voice.gender, ""))
+    country = (t({k: label for label, k in COUNTRIES}.get(voice.country, ""))
                if voice.country != "vn" else "")
-    style = {k: t for t, k in STYLES}.get(voice.style, "")
-    extra = ("CapCut" if voice.is_capcut
-             else "Giọng bạn thêm" if voice.custom else "")
+    style = t({k: label for label, k in STYLES}.get(voice.style, ""))
+    extra = (t("CapCut") if voice.is_capcut
+             else t("Giọng bạn thêm") if voice.custom else "")
     return " · ".join(p for p in (gender, country, style, extra) if p)
 
 
@@ -116,7 +117,7 @@ class _VoicePopup(QFrame):
         root.setSpacing(tokens.SP_2)
 
         self._search = QLineEdit()
-        self._search.setPlaceholderText("Tìm giọng theo tên")
+        self._search.setPlaceholderText(t("Tìm giọng theo tên"))
         self._search.setClearButtonEnabled(True)
         self._search.addAction(icons.search(tokens.TEXT_MUTED),
                                QLineEdit.ActionPosition.LeadingPosition)
@@ -127,7 +128,7 @@ class _VoicePopup(QFrame):
         from autodub_gui.ui.pill_tabs import PillTabBar
 
         self._src_tabs = PillTabBar()
-        self._src_tabs.add_tab("Giọng offline")
+        self._src_tabs.add_tab(t("Giọng offline"))
         self._src_tabs.add_tab("CapCut")
         self._src_tabs.changed.connect(self._on_src_tab)
         self._src_tabs.setVisible(False)
@@ -135,7 +136,7 @@ class _VoicePopup(QFrame):
 
         # CapCut đọc qua máy chủ — nói trước ở đây, đừng để người dùng chọn
         # xong rồi mới gặp lỗi mạng giữa lúc lồng tiếng.
-        self._online_hint = QLabel("Giọng CapCut cần kết nối mạng.")
+        self._online_hint = QLabel(t("Giọng CapCut cần kết nối mạng."))
         self._online_hint.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent; padding: 0 4px;")
@@ -155,7 +156,7 @@ class _VoicePopup(QFrame):
         self._scroll.setWidget(holder)
         root.addWidget(self._scroll)
 
-        self._empty = QLabel("Không có giọng nào khớp.")
+        self._empty = QLabel(t("Không có giọng nào khớp."))
         self._empty.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_LABEL}px; "
             f"background: transparent; padding: 6px;")
@@ -284,7 +285,7 @@ class _TriggerButton(QPushButton):
 
     def show_voice(self, voice) -> None:
         self._avatar.set_name(voice.name if voice else "")
-        self._name.setText(voice.name if voice else "Chọn giọng đọc")
+        self._name.setText(voice.name if voice else t("Chọn giọng đọc"))
         self._meta.setText(_tag_text(voice) if voice else "")
 
 
@@ -313,7 +314,7 @@ class VoicePicker(QWidget):
         root.setSpacing(tokens.SP_1)
 
         if label:
-            caption = QLabel(label)
+            caption = QLabel(t(label))
             caption.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
                 f"font-size: {tokens.FS_LABEL}px; font-weight: 500; "
@@ -322,7 +323,7 @@ class VoicePicker(QWidget):
 
         self._trigger = _TriggerButton()
         self._trigger.setToolTip(
-            "Bấm để mở danh sách giọng. Mỗi giọng là một người đọc riêng.")
+            t("Bấm để mở danh sách giọng. Mỗi giọng là một người đọc riêng."))
         self._trigger.clicked.connect(self._open_popup)
         root.addWidget(self._trigger)
 
@@ -332,7 +333,7 @@ class VoicePicker(QWidget):
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
         if show_preview:
-            self.btn_preview = GhostButton("Nghe thử giọng này")
+            self.btn_preview = GhostButton(t("Nghe thử giọng này"))
             # Không nhận focus qua chuột để bị disable không gây cuộn danh sách.
             self.btn_preview.setFocusPolicy(Qt.FocusPolicy.TabFocus)
             self.btn_preview.clicked.connect(
@@ -368,7 +369,7 @@ class VoicePicker(QWidget):
 
     def _sync(self) -> None:
         self._trigger.show_voice(self._voice_of(self._current))
-        self.count_label.setText(f"{len(self._voices)} giọng")
+        self.count_label.setText(t("{n} giọng", n=len(self._voices)))
 
     def _open_popup(self) -> None:
         self._popup.open_for(self._trigger, self._voices, self._current)

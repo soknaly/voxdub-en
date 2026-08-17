@@ -7,6 +7,7 @@ dùng được ngay; mọi thứ trong này đều xem lại được ở trang 
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 import shutil
 
@@ -65,7 +66,7 @@ class FirstRunDialog(QDialog):
 
     def __init__(self, settings, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Chào mừng đến VoxDub Studio")
+        self.setWindowTitle(t("Chào mừng đến VoxDub Studio"))
         self.setModal(True)
         self.setMinimumWidth(_MIN_W)
 
@@ -74,14 +75,14 @@ class FirstRunDialog(QDialog):
                                 tokens.SP_6, tokens.SP_5)
         root.setSpacing(tokens.SP_4)
 
-        title = QLabel("Chào mừng đến VoxDub Studio")
+        title = QLabel(t("Chào mừng đến VoxDub Studio"))
         title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_SECTION}px; "
             f"font-weight: 700; background: transparent;")
         intro = QLabel(
-            "Ứng dụng tự động lồng tiếng video sang tiếng Việt: tách nhạc "
+            t("Ứng dụng tự động lồng tiếng video sang tiếng Việt: tách nhạc "
             "nền, nghe lời thoại, dịch, đọc bằng giọng Việt tự nhiên rồi ghép "
-            "lại thành video hoàn chỉnh. Dưới đây là tình trạng máy của bạn:")
+            "lại thành video hoàn chỉnh. Dưới đây là tình trạng máy của bạn:"))
         intro.setWordWrap(True)
         intro.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_BODY}px; "
@@ -94,8 +95,8 @@ class FirstRunDialog(QDialog):
                                            command, probe))
 
         note = QLabel(
-            "Bạn xem lại được toàn bộ hướng dẫn này ở trang Trợ giúp, và đổi "
-            "mọi lựa chọn ở trang Cài đặt.")
+            t("Bạn xem lại được toàn bộ hướng dẫn này ở trang Trợ giúp, và đổi "
+            "mọi lựa chọn ở trang Cài đặt."))
         note.setWordWrap(True)
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -104,11 +105,11 @@ class FirstRunDialog(QDialog):
 
         buttons = QHBoxLayout()
         buttons.setSpacing(tokens.SP_2)
-        btn_settings = GhostButton("Mở Cài đặt")
+        btn_settings = GhostButton(t("Mở Cài đặt"))
         btn_settings.clicked.connect(self._open_settings)
         buttons.addWidget(btn_settings)
         buttons.addStretch()
-        btn_start = PrimaryButton("Bắt đầu dùng")
+        btn_start = PrimaryButton(t("Bắt đầu dùng"))
         btn_start.setDefault(True)
         btn_start.clicked.connect(self.accept)
         buttons.addWidget(btn_start)
@@ -129,11 +130,11 @@ class FirstRunDialog(QDialog):
         color = tokens.SUCCESS if ready else tokens.WARNING
         icon.setPixmap(icon_fn(color).pixmap(16, 16))
         icon.setAlignment(Qt.AlignmentFlag.AlignTop)
-        label = QLabel(name)
+        label = QLabel(t(name))
         label.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
-        state = QLabel("đã sẵn sàng" if ready else "chưa sẵn sàng")
+        state = QLabel(t("đã sẵn sàng") if ready else t("chưa sẵn sàng"))
         state.setStyleSheet(
             f"color: {color}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -142,14 +143,14 @@ class FirstRunDialog(QDialog):
         head.addWidget(state)
         head.addStretch()
         if command and not ready:
-            copy_button = GhostButton("Sao chép lệnh cài")
+            copy_button = GhostButton(t("Sao chép lệnh cài"))
             copy_button.setToolTip(command)
             copy_button.clicked.connect(
                 lambda _c=False, cmd=command: self._copy(cmd))
             head.addWidget(copy_button)
         column.addLayout(head)
         if not ready:
-            body = QLabel(description)
+            body = QLabel(t(description))
             body.setWordWrap(True)
             body.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
@@ -160,7 +161,7 @@ class FirstRunDialog(QDialog):
     def _copy(self, command: str) -> None:
         QApplication.clipboard().setText(command)
         from autodub_gui.ui.toast import TOASTS
-        TOASTS.success("Đã sao chép lệnh. Dán vào cửa sổ dòng lệnh rồi chạy.")
+        TOASTS.success(t("Đã sao chép lệnh. Dán vào cửa sổ dòng lệnh rồi chạy."))
 
     def _open_settings(self) -> None:
         self.settings_requested = True

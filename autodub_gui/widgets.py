@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from autodub.progress import ProgressEvent, STEPS
 from autodub_gui import theme, tokens
+from autodub_gui.i18n import t
 
 STEP_LABELS = {
     "acquire": "Tải video",
@@ -98,7 +99,7 @@ class StepTracker(QWidget):
         self._rows: dict[str, tuple[StatusDot, QLabel, QLabel]] = {}
         for i, step in enumerate(s for s in STEPS if s != "done"):
             dot = StatusDot()
-            name = QLabel(STEP_LABELS.get(step, step))
+            name = QLabel(t(STEP_LABELS.get(step, step)))
             name.setStyleSheet(f"color: {theme.TEXT_DIM};")
             status = QLabel("")
             status.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 12px;")
@@ -188,7 +189,7 @@ class StepTracker(QWidget):
             self._bar.setVisible(False)
             status.setText("xong")
         elif ev.status == "error":
-            status.setText("lỗi")
+            status.setText(t("lỗi"))
             status.setToolTip(ev.detail or "")
         else:
             status.setText(_STATE_TEXT.get(state, ""))

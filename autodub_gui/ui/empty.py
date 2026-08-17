@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import icons, tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.buttons import GhostButton, PrimaryButton
 from autodub_gui.ui.style import clear_background
 
@@ -48,7 +49,7 @@ class _StateBase(QWidget):
 
     def _add_title(self, text: str, color: str = tokens.TEXT_SECONDARY,
                    size: int = tokens.FS_CARD_TITLE) -> QLabel:
-        lbl = QLabel(text)
+        lbl = QLabel(t(text))
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lbl.setWordWrap(True)
         lbl.setStyleSheet(
@@ -58,7 +59,7 @@ class _StateBase(QWidget):
         return lbl
 
     def _add_desc(self, text: str) -> QLabel:
-        lbl = QLabel(text)
+        lbl = QLabel(t(text))
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lbl.setWordWrap(True)
         lbl.setStyleSheet(
@@ -109,8 +110,8 @@ class EmptyState(_StateBase):
 
     def set_message(self, title: str, description: str = "") -> None:
         """Đổi tiêu đề và mô tả mà không phải dựng lại widget."""
-        self._title.setText(title)
-        self._description.setText(description)
+        self._title.setText(t(title))
+        self._description.setText(t(description))
         self._description.setVisible(bool(description))
 
 

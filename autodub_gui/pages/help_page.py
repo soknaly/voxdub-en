@@ -7,6 +7,7 @@ tế của ứng dụng.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 
 from PySide6.QtCore import Signal
@@ -76,7 +77,7 @@ EXTRA_PROBLEMS = (
 
 
 def _body_label(text: str) -> QLabel:
-    label = QLabel(text)
+    label = QLabel(t(text))
     label.setWordWrap(True)
     label.setStyleSheet(
         f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_LABEL}px; "
@@ -118,9 +119,9 @@ class HelpPage(BasePage):
         root.addWidget(scroll)
 
     def _build_quick_start(self) -> QWidget:
-        section = CollapsibleSection("Bắt đầu nhanh", expanded=True)
+        section = CollapsibleSection(t("Bắt đầu nhanh"), expanded=True)
         for title, body in QUICK_START:
-            heading = QLabel(title)
+            heading = QLabel(t(title))
             heading.setStyleSheet(
                 f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
                 f"font-weight: 600; background: transparent;")
@@ -129,7 +130,7 @@ class HelpPage(BasePage):
         return section
 
     def _build_install(self) -> QWidget:
-        section = CollapsibleSection("Cài thêm tính năng", expanded=True)
+        section = CollapsibleSection(t("Cài thêm tính năng"), expanded=True)
         section.add_widget(_body_label(
             "Ứng dụng chạy được ngay mà không cần cài gì thêm. Những phần dưới "
             "đây là tùy chọn, cài rồi thì chất lượng tốt hơn."))
@@ -146,17 +147,17 @@ class HelpPage(BasePage):
         column.setSpacing(tokens.SP_1)
         head = QHBoxLayout()
         head.setSpacing(tokens.SP_2)
-        title = QLabel(name)
+        title = QLabel(t(name))
         title.setMinimumWidth(_LABEL_W)
         title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
         ready = self._is_ready(settings, checker)
-        state = QLabel("đã sẵn sàng" if ready else "chưa cài")
+        state = QLabel(t("đã sẵn sàng") if ready else t("chưa cài"))
         state.setStyleSheet(
             f"color: {tokens.SUCCESS if ready else tokens.WARNING}; "
             f"font-size: {tokens.FS_META}px; background: transparent;")
-        size_label = QLabel(size)
+        size_label = QLabel(t(size))
         size_label.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -165,7 +166,7 @@ class HelpPage(BasePage):
         head.addWidget(size_label)
         head.addStretch()
         if command:
-            copy_button = GhostButton("Sao chép lệnh cài")
+            copy_button = GhostButton(t("Sao chép lệnh cài"))
             copy_button.setToolTip(command)
             copy_button.clicked.connect(
                 lambda _c=False, cmd=command: self._copy(cmd))
@@ -175,7 +176,7 @@ class HelpPage(BasePage):
         return column
 
     def _build_problems(self) -> QWidget:
-        section = CollapsibleSection("Khắc phục sự cố", expanded=False)
+        section = CollapsibleSection(t("Khắc phục sự cố"), expanded=False)
         seen: set[str] = set()
         # Dựng từ chính bảng lỗi mà ứng dụng dùng, không chép lại.
         for _needle, title, advice in FRIENDLY_ERRORS:
@@ -194,7 +195,7 @@ class HelpPage(BasePage):
         layout = QVBoxLayout(holder)
         layout.setContentsMargins(0, 0, 0, tokens.SP_2)
         layout.setSpacing(2)
-        heading = QLabel(title)
+        heading = QLabel(t(title))
         heading.setWordWrap(True)
         heading.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
@@ -204,7 +205,7 @@ class HelpPage(BasePage):
         return holder
 
     def _build_shortcuts(self) -> QWidget:
-        section = CollapsibleSection("Phím tắt", expanded=False)
+        section = CollapsibleSection(t("Phím tắt"), expanded=False)
         for shortcut in ALL_SHORTCUTS:
             row = QHBoxLayout()
             row.setSpacing(tokens.SP_3)
@@ -213,11 +214,11 @@ class HelpPage(BasePage):
             keys.setStyleSheet(
                 f"color: {tokens.ACCENT_BLUE}; font-size: {tokens.FS_META}px; "
                 f"font-family: {tokens.FONT_MONO}; background: transparent;")
-            action = ElidedLabel(shortcut.action)
+            action = ElidedLabel(t(shortcut.action))
             action.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
                 f"font-size: {tokens.FS_META}px; background: transparent;")
-            scope = QLabel(shortcut.scope)
+            scope = QLabel(t(shortcut.scope))
             scope.setStyleSheet(
                 f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_BADGE}px; "
                 f"background: transparent;")
@@ -232,13 +233,13 @@ class HelpPage(BasePage):
         from autodub_gui.app import APP_VERSION
         from autodub_gui.env_store import ENV_PATH
 
-        section = CollapsibleSection("Về ứng dụng", expanded=True)
+        section = CollapsibleSection(t("Về ứng dụng"), expanded=True)
         for label, value in (("Phiên bản", f"v{APP_VERSION}"),
                              ("Thư mục ứng dụng", app_root()),
                              ("Tệp cấu hình", ENV_PATH)):
             row = QHBoxLayout()
             row.setSpacing(tokens.SP_2)
-            name = QLabel(label)
+            name = QLabel(t(label))
             name.setMinimumWidth(_LABEL_W)
             name.setStyleSheet(
                 f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -293,7 +294,7 @@ class HelpPage(BasePage):
 
     def _copy(self, command: str) -> None:
         QApplication.clipboard().setText(command)
-        TOASTS.success("Đã sao chép lệnh. Dán vào cửa sổ dòng lệnh rồi chạy.")
+        TOASTS.success(t("Đã sao chép lệnh. Dán vào cửa sổ dòng lệnh rồi chạy."))
 
     def _open_app_folder(self) -> None:
         from autodub.utils import app_root
@@ -319,7 +320,7 @@ class HelpPage(BasePage):
                 if not ok:
                     TOASTS.warn(message)
                 return
-        TOASTS.warn("Không tìm thấy tệp hướng dẫn cạnh ứng dụng.")
+        TOASTS.warn(t("Không tìm thấy tệp hướng dẫn cạnh ứng dụng."))
 
     def _open_support(self) -> None:
         from autodub_gui.system_open import open_url
@@ -327,7 +328,7 @@ class HelpPage(BasePage):
         settings = self._safe_settings()
         url = settings.support_url if settings is not None else ""
         if not url:
-            TOASTS.warn("Chưa cấu hình địa chỉ biểu mẫu hỗ trợ (SUPPORT_URL).")
+            TOASTS.warn(t("Chưa cấu hình địa chỉ biểu mẫu hỗ trợ (SUPPORT_URL)."))
             return
         ok, message = open_url(url)
         if not ok:

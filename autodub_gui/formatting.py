@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import datetime
 
+from autodub_gui.i18n import t
+
 _SEC_PER_MIN = 60
 _SEC_PER_HOUR = 3600
 _SEC_PER_DAY = 86400
@@ -73,12 +75,12 @@ def format_hours(seconds) -> str:
     except (TypeError, ValueError):
         return _UNKNOWN
     if total <= 0:
-        return "0 phút"
+        return t("0 phút")
     if total < _SEC_PER_MIN:
-        return f"{int(total)} giây"
+        return t("{n} giây", n=int(total))
     if total < _SEC_PER_HOUR:
-        return f"{int(total // _SEC_PER_MIN)} phút"
-    return f"{total / _SEC_PER_HOUR:.1f} giờ"
+        return t("{n} phút", n=int(total // _SEC_PER_MIN))
+    return t("{n:.1f} giờ", n=total / _SEC_PER_HOUR)
 
 
 def format_eta(seconds) -> str:
@@ -90,14 +92,15 @@ def format_eta(seconds) -> str:
     if total <= 0:
         return ""
     if total < _SEC_PER_MIN:
-        return f"khoảng {int(total)} giây"
+        return t("khoảng {n} giây", n=int(total))
     if total < _SEC_PER_HOUR:
-        return f"khoảng {int(round(total / _SEC_PER_MIN))} phút"
+        return t("khoảng {n} phút", n=int(round(total / _SEC_PER_MIN)))
     hours = int(total // _SEC_PER_HOUR)
     minutes = int((total % _SEC_PER_HOUR) // _SEC_PER_MIN)
     if minutes:
-        return f"khoảng {hours} giờ {minutes} phút"
-    return f"khoảng {hours} giờ"
+        return t("khoảng {hours} giờ {minutes} phút",
+                 hours=hours, minutes=minutes)
+    return t("khoảng {hours} giờ", hours=hours)
 
 
 def format_relative(ts, now: float | None = None) -> str:
@@ -111,12 +114,12 @@ def format_relative(ts, now: float | None = None) -> str:
     if delta < 0:
         delta = 0.0
     if delta < 45:
-        return "vừa xong"
+        return t("vừa xong")
     if delta < _SEC_PER_HOUR:
-        return f"{int(delta // _SEC_PER_MIN)} phút trước"
+        return t("{n} phút trước", n=int(delta // _SEC_PER_MIN))
     if delta < _SEC_PER_DAY:
-        return f"{int(delta // _SEC_PER_HOUR)} giờ trước"
+        return t("{n} giờ trước", n=int(delta // _SEC_PER_HOUR))
     days = int(delta // _SEC_PER_DAY)
     if days < 30:
-        return f"{days} ngày trước"
+        return t("{n} ngày trước", n=days)
     return format_date(ts)[:10]

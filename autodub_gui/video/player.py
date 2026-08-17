@@ -9,6 +9,7 @@ sắp xếp; quét tuần tự sẽ chậm thấy rõ với video dài hàng tr�
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import bisect
 import os
 
@@ -81,11 +82,11 @@ class VideoPlayer(QWidget):
         self._stack = QStackedWidget()
         self._stack.addWidget(self._build_stage())
         self.empty = EmptyState(
-            "Chưa mở dự án nào",
+            t("Chưa mở dự án nào"),
             "Chọn một dự án ở trang Dự án của tôi, hoặc mở thư mục dự án có "
             "sẵn trên máy.", "Chọn thư mục dự án…")
         self.empty.action_clicked.connect(self.open_requested.emit)
-        self.error = ErrorState("Không phát được video",
+        self.error = ErrorState(t("Không phát được video"),
                                 retry_label="", action_label="")
         self._stack.addWidget(self.empty)
         self._stack.addWidget(self.error)
@@ -172,7 +173,7 @@ class VideoPlayer(QWidget):
         self.volume.setRange(0, 100)
         self.volume.setValue(_VOLUME_DEFAULT)
         self.volume.setMaximumWidth(90)
-        self.volume.setToolTip("Âm lượng")
+        self.volume.setToolTip(t("Âm lượng"))
         self.volume.valueChanged.connect(self._on_volume)
         row.addWidget(IconButton(icons.volume(tokens.TEXT_SECONDARY),
                                  "Âm lượng", size=_ICON))
@@ -384,7 +385,7 @@ class VideoPlayer(QWidget):
         playing = state == QMediaPlayer.PlaybackState.PlayingState
         self.btn_play.setIcon(icons.pause(tokens.WARNING) if playing
                               else icons.play(tokens.SUCCESS))
-        self.btn_play.setToolTip("Tạm dừng" if playing else "Phát")
+        self.btn_play.setToolTip(t("Tạm dừng") if playing else "Phát")
         self._timer.start() if playing else self._timer.stop()
         self.state_changed.emit(playing)
 

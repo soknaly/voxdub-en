@@ -11,6 +11,7 @@ sai.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget,
@@ -108,7 +109,7 @@ class AccountPage(BasePage):
 
     def _build_balance_card(self) -> Card:
         card = Card(padding=tokens.SP_4, spacing=tokens.SP_2)
-        card.add_header("Ví của bạn")
+        card.add_header(t("Ví của bạn"))
 
         self.balance_label = QLabel("— Vox")
         self.balance_label.setStyleSheet(
@@ -121,9 +122,9 @@ class AccountPage(BasePage):
 
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        buy = PrimaryButton("Mua thêm Vox")
+        buy = PrimaryButton(t("Mua thêm Vox"))
         buy.clicked.connect(self._open_buy_page)
-        refresh = GhostButton("Đọc lại số dư")
+        refresh = GhostButton(t("Đọc lại số dư"))
         refresh.clicked.connect(self.refresh)
         row.addWidget(buy)
         row.addWidget(refresh)
@@ -134,7 +135,7 @@ class AccountPage(BasePage):
 
     def _build_activate_card(self) -> Card:
         card = Card(padding=tokens.SP_4, spacing=tokens.SP_2)
-        card.add_header("Kích hoạt mã")
+        card.add_header(t("Kích hoạt mã"))
         card.body.addWidget(_hint(
             "Mua Vox trên website, thanh toán qua PayOS (quét QR, thẻ ngân "
             "hàng hoặc ví điện tử) là nhận mã ngay. Dán mã vào đây để cộng "
@@ -148,7 +149,7 @@ class AccountPage(BasePage):
 
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        self.activate_button = PrimaryButton("Kích hoạt")
+        self.activate_button = PrimaryButton(t("Kích hoạt"))
         self.activate_button.clicked.connect(self._activate)
         row.addWidget(self.activate_button)
         self.activate_status = _hint("")
@@ -158,7 +159,7 @@ class AccountPage(BasePage):
 
     def _build_history_card(self) -> Card:
         card = Card(padding=tokens.SP_4, spacing=tokens.SP_2)
-        card.add_header("Lịch sử gần đây")
+        card.add_header(t("Lịch sử gần đây"))
         self.history_box = QVBoxLayout()
         self.history_box.setSpacing(tokens.SP_1)
         card.body.addLayout(self.history_box)
@@ -168,7 +169,7 @@ class AccountPage(BasePage):
 
     def _build_device_card(self) -> Card:
         card = Card(padding=tokens.SP_4, spacing=tokens.SP_2)
-        card.add_header("Máy này")
+        card.add_header(t("Máy này"))
         self.device_label = QLabel("—")
         self.device_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -199,9 +200,9 @@ class AccountPage(BasePage):
             # Chạy thuần trên máy — không có ví để đọc. Trang này vốn đã bị
             # giấu khỏi thanh bên; đây là chốt chặn cho các lối vào còn lại.
             self.balance_note.setText(
-                "Đang chạy thuần trên máy — không dùng Vox.\n"
+                t("Đang chạy thuần trên máy — không dùng Vox.\n"
                 "Bước dịch chuyển sang dịch tay. Muốn dịch tự động thì dựng "
-                "máy chủ theo control_server/README.md rồi đặt VOXDUB_API_URL.")
+                "máy chủ theo control_server/README.md rồi đặt VOXDUB_API_URL."))
             return
 
         def _load():
@@ -225,7 +226,7 @@ class AccountPage(BasePage):
         self.balance_label.setText(f"{balance:,} Vox".replace(",", "."))
         if not device.get("creditEnabled", True):
             self.balance_note.setText(
-                "Hệ thống credit đang tắt — mọi tính năng miễn phí.")
+                t("Hệ thống credit đang tắt — mọi tính năng miễn phí."))
         else:
             self.balance_note.setText(
                 f"Đủ dịch khoảng {balance} câu thoại.")
@@ -273,7 +274,7 @@ class AccountPage(BasePage):
     def _activate(self) -> None:
         code = self.key_input.text().strip()
         if not code:
-            self.activate_status.setText("Nhập mã kích hoạt trước đã.")
+            self.activate_status.setText(t("Nhập mã kích hoạt trước đã."))
             return
         self.activate_button.set_loading(True, "Đang kích hoạt")
         self.activate_status.setText("")
@@ -289,15 +290,15 @@ class AccountPage(BasePage):
         self.activate_button.set_loading(False)
         if error:
             self.activate_status.setText(error)
-            TOASTS.error("Kích hoạt không thành công", detail=error)
+            TOASTS.error(t("Kích hoạt không thành công"), detail=error)
             return
 
         vox = int(result.get("vox", 0))
         balance = int(result.get("balanceAfter", 0))
         if result.get("alreadyActivated"):
             self.activate_status.setText(
-                "Mã này đã được kích hoạt trên máy này từ trước — không cộng lại.")
-            TOASTS.info("Mã đã kích hoạt trước đó rồi.")
+                t("Mã này đã được kích hoạt trên máy này từ trước — không cộng lại."))
+            TOASTS.info(t("Mã đã kích hoạt trước đó rồi."))
         else:
             self.activate_status.setText(f"Đã cộng {vox:,} Vox.".replace(",", "."))
             TOASTS.success(f"Kích hoạt thành công, cộng {vox:,} Vox."

@@ -5,6 +5,7 @@ realtime theo từng bước: tải ZIP → giải nén → enroll từng giọn
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -75,7 +76,7 @@ class VoiceSetupDialog(QDialog):
         self._worker: _VoiceSetupWorker | None = None
         self._success = False
 
-        self.setWindowTitle("Cài đặt thư viện giọng đọc")
+        self.setWindowTitle(t("Cài đặt thư viện giọng đọc"))
         self.setFixedWidth(460)
         self.setModal(True)
 
@@ -84,7 +85,7 @@ class VoiceSetupDialog(QDialog):
         layout.setSpacing(14)
 
         # Tiêu đề
-        title = QLabel("Tải thư viện giọng đọc")
+        title = QLabel(t("Tải thư viện giọng đọc"))
         f = QFont()
         f.setPointSize(14)
         f.setBold(True)
@@ -93,14 +94,14 @@ class VoiceSetupDialog(QDialog):
 
         # Mô tả
         desc = QLabel(
-            "Lần đầu chạy app, VoxDub cần tải bộ giọng đọc từ máy chủ.\n"
-            "Quá trình này chỉ diễn ra MỘT LẦN DUY NHẤT.")
+            t("Lần đầu chạy app, VoxDub cần tải bộ giọng đọc từ máy chủ.\n"
+            "Quá trình này chỉ diễn ra MỘT LẦN DUY NHẤT."))
         desc.setWordWrap(True)
         desc.setStyleSheet(f"color: {tokens.TEXT_SECONDARY};")
         layout.addWidget(desc)
 
         # Nhãn bước hiện tại
-        self.stage_label = QLabel("Đang khởi động...")
+        self.stage_label = QLabel(t("Đang khởi động..."))
         self.stage_label.setStyleSheet(f"color: {tokens.TEXT_PRIMARY};")
         layout.addWidget(self.stage_label)
 
@@ -129,7 +130,7 @@ class VoiceSetupDialog(QDialog):
         layout.addWidget(self.voice_label)
 
         # Nút bấm
-        self.btn = QPushButton("Huỷ")
+        self.btn = QPushButton(t("Huỷ"))
         self.btn.setFixedHeight(36)
         self.btn.clicked.connect(self._on_btn)
         layout.addWidget(self.btn)
@@ -182,7 +183,7 @@ class VoiceSetupDialog(QDialog):
         self.enroll_bar.setValue(100)
         self.enroll_bar.setFormat(f"Đã mã hóa {count} giọng")
         self.voice_label.setText("")
-        self.btn.setText("Bắt đầu sử dụng")
+        self.btn.setText(t("Bắt đầu sử dụng"))
         self.btn.setStyleSheet(
             f"background: {tokens.SUCCESS}; color: white; font-weight: 600; "
             f"border-radius: 6px; padding: 8px 16px;")
@@ -191,7 +192,7 @@ class VoiceSetupDialog(QDialog):
         self.stage_label.setText(f"Lỗi: {msg}")
         self.stage_label.setStyleSheet(
             f"color: {tokens.DANGER}; font-weight: bold;")
-        self.btn.setText("Thử lại")
+        self.btn.setText(t("Thử lại"))
         self.btn.setStyleSheet("")
         self._worker = None  # allow retry
 
@@ -223,13 +224,13 @@ class VoiceSetupDialog(QDialog):
             # Reset UI và chạy lại
             self.stage_label.setStyleSheet(
                 f"color: {tokens.TEXT_PRIMARY};")
-            self.stage_label.setText("Đang kết nối...")
+            self.stage_label.setText(t("Đang kết nối..."))
             self.dl_bar.setValue(0)
             self.dl_bar.setFormat("Tải xuống: %p%")
             self.enroll_bar.setValue(0)
             self.enroll_bar.setFormat("Mã hóa giọng: %p%")
             self.voice_label.setText("")
-            self.btn.setText("Huỷ")
+            self.btn.setText(t("Huỷ"))
             self._start_worker()
         else:
             self.reject()

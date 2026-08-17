@@ -6,6 +6,7 @@ không phải học thêm cách đọc nào khác.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import json
 import logging
 import os
@@ -125,11 +126,11 @@ class NewProjectPage(BasePage):
     def _build_left(self) -> QWidget:
         """Cột trái: trước khi chạy là phần xem trước, khi chạy là tiến trình."""
         card = Card(padding=tokens.SP_4)
-        self._left_title = card.add_header("Video sẽ được lồng tiếng")
+        self._left_title = card.add_header(t("Video sẽ được lồng tiếng"))
 
         # Phần xem trước: chỉ hiện trước khi bấm chạy.
         self.preview = EmptyState(
-            "Chưa chọn video nào",
+            t("Chưa chọn video nào"),
             "Chọn nguồn video ở bước 1. Khi bắt đầu chạy, chỗ này sẽ hiện "
             "tiến trình từng bước và nhật ký xử lý.",
             icon=icons.upload_cloud())
@@ -146,22 +147,22 @@ class NewProjectPage(BasePage):
         card.body.addWidget(self.log, 1)
 
         self.pending_banner = Banner("warning", "Đang chờ bản dịch tiếng Việt")
-        btn_hint = GhostButton("Mở hướng dẫn dịch")
+        btn_hint = GhostButton(t("Mở hướng dẫn dịch"))
         btn_hint.clicked.connect(self._open_hint)
-        btn_dir = GhostButton("Mở thư mục dự án")
+        btn_dir = GhostButton(t("Mở thư mục dự án"))
         btn_dir.clicked.connect(self._open_result_folder)
-        self.btn_resume_after = PrimaryButton("Đã dịch xong, tiếp tục")
+        self.btn_resume_after = PrimaryButton(t("Đã dịch xong, tiếp tục"))
         self.btn_resume_after.clicked.connect(self._resume_after_translation)
         for button in (btn_hint, btn_dir, self.btn_resume_after):
             self.pending_banner.add_button(button)
         card.body.addWidget(self.pending_banner)
 
         self.done_banner = Banner("success", "Đã lồng tiếng xong")
-        btn_video = GhostButton("Mở video")
+        btn_video = GhostButton(t("Mở video"))
         btn_video.clicked.connect(self._open_result_video)
-        btn_folder = GhostButton("Mở thư mục")
+        btn_folder = GhostButton(t("Mở thư mục"))
         btn_folder.clicked.connect(self._open_result_folder)
-        btn_edit = PrimaryButton("Chỉnh sửa dự án")
+        btn_edit = PrimaryButton(t("Chỉnh sửa dự án"))
         btn_edit.clicked.connect(self._open_editor)
         for button in (btn_video, btn_folder, btn_edit):
             self.done_banner.add_button(button)
@@ -215,15 +216,15 @@ class NewProjectPage(BasePage):
     def _build_footer(self) -> QHBoxLayout:
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        self.btn_back = GhostButton("Quay lại")
+        self.btn_back = GhostButton(t("Quay lại"))
         self.btn_back.clicked.connect(self._go_back)
-        self.btn_clear_draft = GhostButton("Xóa nháp")
+        self.btn_clear_draft = GhostButton(t("Xóa nháp"))
         self.btn_clear_draft.setToolTip(
-            "Xóa những lựa chọn đã lưu tạm và quay về giá trị mặc định")
+            t("Xóa những lựa chọn đã lưu tạm và quay về giá trị mặc định"))
         self.btn_clear_draft.clicked.connect(self._clear_draft)
-        self.btn_next = PrimaryButton("Tiếp tục")
+        self.btn_next = PrimaryButton(t("Tiếp tục"))
         self.btn_next.clicked.connect(self._go_next)
-        self.btn_stop = DangerButton("Dừng")
+        self.btn_stop = DangerButton(t("Dừng"))
         self.btn_stop.clicked.connect(self._cancel)
         self.btn_stop.setVisible(False)
         row.addWidget(self.btn_back)
@@ -294,7 +295,7 @@ class NewProjectPage(BasePage):
         if self._prefetch_worker is not None and self._prefetch_worker.isRunning():
             return
         self.btn_next.setEnabled(False)
-        self.btn_next.setText("Đang tải…")
+        self.btn_next.setText(t("Đang tải…"))
         worker = PrefetchWorker(url, self._prefetch_temp_dir(), self)
         worker.finished_ok.connect(self._on_prefetch_done)
         worker.failed.connect(self._on_prefetch_failed)
@@ -349,7 +350,7 @@ class NewProjectPage(BasePage):
                         "Tiến trình từng bước sẽ hiện ngay tại đây.")
         else:
             self.preview.set_message(
-                "Chưa chọn video nào",
+                t("Chưa chọn video nào"),
                 "Chọn nguồn video ở bước 1. Khi bắt đầu chạy, chỗ này sẽ hiện "
                 "tiến trình từng bước và nhật ký xử lý.")
 
@@ -362,9 +363,9 @@ class NewProjectPage(BasePage):
 
     def _source_lang_label(self) -> str:
         if self.step_recognize.auto_detect.isChecked():
-            return "Tự nhận ra từ video"
+            return t("Tự nhận ra từ video")
         code = self.step_recognize.language.current_key()
-        return next((label for label, key in consts.SOURCE_LANGS
+        return next((t(label) for label, key in consts.SOURCE_LANGS
                      if key == code), code)
 
     def _summary_rows(self) -> list[tuple[str, str]]:
@@ -372,32 +373,36 @@ class NewProjectPage(BasePage):
         data = self.values()
 
         def label_of(options, key, default="—"):
-            return next((text for text, value in options if value == key), default)
+            text = next((text for text, value in options if value == key),
+                        default)
+            return t(text) if text != default else default
 
         source = {"url": data["url"], "file": os.path.basename(data["file_path"]),
                   "resume": data["resume_dir"]}.get(data["source"], "")
+        voice = data["voice"] or t("theo cài đặt chung")
         return [
-            ("Video", source or "chưa chọn"),
-            ("Ngôn ngữ gốc", self._source_lang_label()),
-            ("Độ chính xác khi nghe",
+            (t("Video"), source or t("chưa chọn")),
+            (t("Ngôn ngữ gốc"), self._source_lang_label()),
+            (t("Độ chính xác khi nghe"),
              label_of(consts.WHISPER_MODELS, data["whisper_model"])),
-            ("Cách dịch",
-             "tự động (12 Vox/câu)" if data["auto_translate"]
-             else "dịch tay có hướng dẫn (10 Vox/câu)"),
-            ("Phong cách dịch",
+            (t("Cách dịch"),
+             t("tự động (12 Vox/câu)") if data["auto_translate"]
+             else t("dịch tay có hướng dẫn (10 Vox/câu)")),
+            (t("Phong cách dịch"),
              label_of([(a, b) for a, b, _c in consts.TRANSLATE_STYLES],
                       data["translate_style"])
              if data["auto_translate"] else "—"),
-            ("Tiêu đề + mô tả đăng bài",
-             "có (+20 Vox)" if data["generate_metadata"] else "không"),
-            ("Giọng đọc",
-             f"{data['voice'] or 'theo cài đặt chung'} · "
-             f"tốc độ {data['voice_speed']:.2f}x"),
-            ("Phụ đề",
+            (t("Tiêu đề + mô tả đăng bài"),
+             t("có (+20 Vox)") if data["generate_metadata"] else t("không")),
+            (t("Giọng đọc"),
+             f"{voice} · "
+             + t("tốc độ {speed}x", speed=f"{data['voice_speed']:.2f}")),
+            (t("Phụ đề"),
              f"{label_of(consts.SUBTITLE_MODES, data['subtitle_mode'])} · "
-             f"kiểu {label_of(PRESET_CHOICES, data['subtitle_preset'])}"),
-            ("Nhạc nền", label_of(consts.BG_MODES, data["bg_mode"])),
-            ("Chỉ xuất âm thanh", "có" if data["skip_video"] else "không"),
+             f"{label_of(PRESET_CHOICES, data['subtitle_preset'])}"),
+            (t("Nhạc nền"), label_of(consts.BG_MODES, data["bg_mode"])),
+            (t("Chỉ xuất âm thanh"),
+             t("có") if data["skip_video"] else t("không")),
         ]
 
     def preload_file(self, path: str) -> None:
@@ -499,7 +504,7 @@ class NewProjectPage(BasePage):
             step.load({})
         self._apply_defaults_from_settings()
         self._go_to_step(0)
-        TOASTS.info("Đã xóa bản nháp.")
+        TOASTS.info(t("Đã xóa bản nháp."))
 
     # -- Nghe thử và kiểu phụ đề ---------------------------------------
     def _preview_voice(self, voice: str) -> None:
@@ -570,8 +575,8 @@ class NewProjectPage(BasePage):
         self.step_voice.set_summary(", ".join(parts).capitalize())
         if style and self.step_voice.mode.current_key() != "burn":
             self.step_voice.mode.set_key("burn")
-            TOASTS.info("Kiểu chữ tự chỉnh cần ghi thẳng vào hình, nên phụ đề "
-                        "đã chuyển sang Ghi thẳng vào hình.")
+            TOASTS.info(t("Kiểu chữ tự chỉnh cần ghi thẳng vào hình, nên phụ đề "
+                        "đã chuyển sang Ghi thẳng vào hình."))
 
     def _current_video_path(self) -> str:
         data = self.values()
@@ -687,7 +692,7 @@ class NewProjectPage(BasePage):
 
     def _launch(self, request: DubRequest) -> None:
         if self._worker is not None and self._worker.isRunning():
-            TOASTS.warn("Đang có một video chạy dở. Hãy đợi xong hoặc bấm Dừng.")
+            TOASTS.warn(t("Đang có một video chạy dở. Hãy đợi xong hoặc bấm Dừng."))
             return
         if REGISTRY.is_busy():
             job = REGISTRY.current()
@@ -772,7 +777,7 @@ class NewProjectPage(BasePage):
             return
         worker.cancel()
         self.btn_stop.setEnabled(False)
-        self.btn_stop.setText("Đang dừng…")
+        self.btn_stop.setText(t("Đang dừng…"))
 
     def _set_running(self, running: bool) -> None:
         self.preview.setVisible(not running)
@@ -780,7 +785,7 @@ class NewProjectPage(BasePage):
         self.run_stats.setVisible(running)
         self.log.setVisible(running)
         self._left_title.itemAt(0).widget().setText(
-            "Tiến trình xử lý" if running else "Video sẽ được lồng tiếng")
+            t("Tiến trình xử lý") if running else t("Video sẽ được lồng tiếng"))
         for step in self._steps:
             step.setEnabled(not running)
         self.btn_next.setVisible(not running)
@@ -788,7 +793,7 @@ class NewProjectPage(BasePage):
         self.btn_clear_draft.setVisible(not running)
         self.btn_stop.setVisible(running)
         self.btn_stop.setEnabled(True)
-        self.btn_stop.setText("Dừng")
+        self.btn_stop.setText(t("Dừng"))
         self.stepper.set_live_mode(running)
         if not running:
             self.stepper.set_current(self.pages.currentIndex())
@@ -875,7 +880,7 @@ class NewProjectPage(BasePage):
         # không dựng lại dự án vừa xong thành bản sao. Giữ nguyên banner và
         # self._result nên Mở video / Mở thư mục / Chỉnh sửa vẫn hoạt động.
         self._reset_session()
-        TOASTS.success("Đã lồng tiếng xong.", action_label="Mở video",
+        TOASTS.success(t("Đã lồng tiếng xong."), action_label="Mở video",
                        on_action=self._open_result_video)
 
     def _show_export_pending(self, result: DubResult) -> None:
@@ -888,8 +893,8 @@ class NewProjectPage(BasePage):
             report.get("hold"))   # chi tiết từng khoản, pipeline lấy sẵn
         self.stepper.set_max_reached(_RUN_INDEX)
         self._go_to_step(_EXPORT_INDEX)
-        TOASTS.success("Đã lồng tiếng xong. Bấm Xuất video để nhận video "
-                       "hoàn chỉnh.")
+        TOASTS.success(t("Đã lồng tiếng xong. Bấm Xuất video để nhận video "
+                       "hoàn chỉnh."))
 
     def _show_credit_blocked(self, result: DubResult) -> None:
         report = result.report or {}
@@ -905,11 +910,11 @@ class NewProjectPage(BasePage):
     # -- Xuất video (chốt hold) ----------------------------------------
     def _export(self) -> None:
         if self._result is None or self._result.status != "export_pending":
-            TOASTS.warn("Chưa có lần chạy nào chờ xuất. Hãy chạy lồng tiếng "
-                        "trước đã.")
+            TOASTS.warn(t("Chưa có lần chạy nào chờ xuất. Hãy chạy lồng tiếng "
+                        "trước đã."))
             return
         if self.is_running():
-            TOASTS.warn("Đang có việc chạy dở. Hãy đợi xong hoặc bấm Dừng.")
+            TOASTS.warn(t("Đang có việc chạy dở. Hãy đợi xong hoặc bấm Dừng."))
             return
         if REGISTRY.is_busy():
             job = REGISTRY.current()

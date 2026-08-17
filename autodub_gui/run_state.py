@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 
 from PySide6.QtCore import QObject, Signal
 
+from autodub_gui.i18n import t
+
 # Trọng số từng bước, tổng đúng 100. Bước nào lâu thì chiếm phần lớn hơn để
 # thanh tiến trình không đứng im rồi nhảy vọt.
 STEP_WEIGHTS: dict[str, int] = {
@@ -147,7 +149,7 @@ class RunRegistry(QObject):
         status = getattr(event, "status", "") or ""
         if step == "done":
             job.percent = 100
-            job.step_label = STEP_LABELS["done"]
+            job.step_label = t(STEP_LABELS["done"])
             self.job_changed.emit()
             return
         if step != job.step:
@@ -158,7 +160,7 @@ class RunRegistry(QObject):
             job.eta_s = 0.0
         current = int(getattr(event, "current", 0) or 0)
         total = int(getattr(event, "total", 0) or 0)
-        job.step_label = STEP_LABELS.get(step, step)
+        job.step_label = t(STEP_LABELS.get(step, step))
         job.percent = step_percent(job.done_steps, step, current, total)
         if status == "progress":
             elapsed = time.monotonic() - job.step_started_at
@@ -170,7 +172,7 @@ class RunRegistry(QObject):
         job = self._job
         if job is not None:
             level = LEVEL_SUCCESS if ok else LEVEL_ERROR
-            prefix = "Đã xong" if ok else "Không hoàn thành"
+            prefix = t("Đã xong") if ok else t("Không hoàn thành")
             text = f"{prefix}: {job.title}"
             if detail:
                 text = f"{text} — {detail}"

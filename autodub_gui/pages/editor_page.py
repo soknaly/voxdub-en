@@ -10,6 +10,7 @@ còn câu đã sửa mà chưa đọc lại.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 
 from PySide6.QtCore import Qt, Signal
@@ -131,12 +132,12 @@ class EditorPage(VoiceAndExportMixin, BasePage):
         logo = QLabel()
         logo.setPixmap(icons.app_logo(24))
         clear_background(logo)
-        caption = QLabel("Chỉnh sửa dự án")
+        caption = QLabel(t("Chỉnh sửa dự án"))
         caption.setStyleSheet(
             f"color: {tokens.TEXT_SECONDARY}; font-size: {tokens.FS_LABEL}px; "
             f"background: transparent;")
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Tên dự án")
+        self.name_edit.setPlaceholderText(t("Tên dự án"))
         self.name_edit.setReadOnly(True)
         self.name_edit.setStyleSheet(
             f"QLineEdit {{ background: transparent; border: none; "
@@ -148,7 +149,7 @@ class EditorPage(VoiceAndExportMixin, BasePage):
 
         self.save_indicator = SaveIndicator()
         row.addWidget(self.save_indicator)
-        self.btn_export_top = PrimaryButton("Xuất video")
+        self.btn_export_top = PrimaryButton(t("Xuất video"))
         self.btn_export_top.clicked.connect(lambda: self._show_tab("export"))
         row.addWidget(self.btn_export_top)
         return bar
@@ -387,7 +388,7 @@ class EditorPage(VoiceAndExportMixin, BasePage):
         try:
             save_json_atomic(context,
                              data_path(self._work_dir, "video_context.json"))
-            TOASTS.info("Đã lưu ngữ cảnh dịch của video này.")
+            TOASTS.info(t("Đã lưu ngữ cảnh dịch của video này."))
         except OSError as e:
             TOASTS.warn(f"Không lưu được ngữ cảnh: {e}")
 
@@ -782,7 +783,7 @@ class EditorPage(VoiceAndExportMixin, BasePage):
         index = next((i for i, s in enumerate(self._segments)
                       if s.get("id") == seg_id), -1)
         if index < 0 or index + 1 >= len(self._segments):
-            TOASTS.warn("Không có câu nào bên dưới để gộp.")
+            TOASTS.warn(t("Không có câu nào bên dưới để gộp."))
             return
         next_id = int(self._segments[index + 1]["id"])
         self._undo.push(MergeSegmentCommand(self, [seg_id, next_id]))

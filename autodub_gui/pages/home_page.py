@@ -5,6 +5,7 @@ dùng được ngay và chỉ rõ ba bước để bắt đầu.
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 
 from PySide6.QtCore import Qt, Signal
@@ -86,7 +87,7 @@ class HomePage(BasePage):
         layout.addWidget(self.grid)
 
         self.empty = EmptyState(
-            "Chưa có dự án nào", "Video bạn lồng tiếng xong sẽ hiện ở đây.",
+            t("Chưa có dự án nào"), "Video bạn lồng tiếng xong sẽ hiện ở đây.",
             "Tạo dự án mới")
         self.empty.action_clicked.connect(lambda: self.create_requested.emit(""))
         layout.addWidget(self.empty)
@@ -122,9 +123,9 @@ class HomePage(BasePage):
     def _build_first_run_card(self) -> QWidget:
         """Thẻ hướng dẫn ba bước, chỉ hiện khi máy chưa có dự án nào."""
         card = Card(padding=tokens.SP_4)
-        card.add_header("Bắt đầu trong ba bước")
+        card.add_header(t("Bắt đầu trong ba bước"))
         for line in _STEPS_TEXT:
-            label = QLabel(line)
+            label = QLabel(t(line))
             label.setWordWrap(True)
             label.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
@@ -141,7 +142,7 @@ class HomePage(BasePage):
         col = QVBoxLayout(wrap)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(tokens.SP_3)
-        col.addWidget(title_label("Bắt đầu nhanh"))
+        col.addWidget(title_label(t("Bắt đầu nhanh")))
 
         self._quick_grid = QGridLayout()
         self._quick_grid.setSpacing(tokens.SP_3)
@@ -178,9 +179,9 @@ class HomePage(BasePage):
     def _build_recent_header(self) -> QHBoxLayout:
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        row.addWidget(title_label("Dự án gần đây"))
+        row.addWidget(title_label(t("Dự án gần đây")))
         row.addStretch()
-        button = GhostButton("Xem tất cả")
+        button = GhostButton(t("Xem tất cả"))
         button.clicked.connect(self.projects_requested.emit)
         row.addWidget(button)
         return row
@@ -196,8 +197,8 @@ class HomePage(BasePage):
 
     def _stop_job(self) -> None:
         if not REGISTRY.request_cancel():
-            TOASTS.info("Việc này được điều khiển ở trang khác. "
-                        "Hãy mở đúng trang đó rồi bấm Dừng.")
+            TOASTS.info(t("Việc này được điều khiển ở trang khác. "
+                        "Hãy mở đúng trang đó rồi bấm Dừng."))
 
     def _open_job_details(self) -> None:
         """Mở dự án đang chạy trong Trình chỉnh sửa để xem tiến trình chi tiết."""
@@ -241,8 +242,8 @@ class HomePage(BasePage):
 
     def _on_scan_failed(self, message: str) -> None:
         self._apply([])
-        TOASTS.error("Không đọc được thư mục lưu video. Hãy kiểm tra lại "
-                     "đường dẫn trong Cài đặt.", detail=message)
+        TOASTS.error(t("Không đọc được thư mục lưu video. Hãy kiểm tra lại "
+                     "đường dẫn trong Cài đặt."), detail=message)
 
     def _project(self, key: str):
         return next((p for p in self._projects if p.key == key), None)
@@ -267,7 +268,7 @@ class HomePage(BasePage):
     def _hide_project(self, key: str) -> None:
         """Ở Trang chủ chỉ ẩn khỏi danh sách; muốn xóa hẳn thì vào Dự án của tôi."""
         self.grid.remove(key)
-        TOASTS.info("Đã ẩn khỏi Trang chủ. Tệp trên máy vẫn còn nguyên.",
+        TOASTS.info(t("Đã ẩn khỏi Trang chủ. Tệp trên máy vẫn còn nguyên."),
                     action_label="Mở Dự án của tôi",
                     on_action=self.projects_requested.emit)
 
@@ -292,8 +293,8 @@ class HomePage(BasePage):
             return
         self.dropzone.set_success(path)
         if os.path.getsize(path) > _large_file_limit():
-            TOASTS.warn("Video này rất lớn, quá trình xử lý có thể mất "
-                        "nhiều giờ.")
+            TOASTS.warn(t("Video này rất lớn, quá trình xử lý có thể mất "
+                        "nhiều giờ."))
         self.create_requested.emit(path)
 
     def _on_many_files(self, paths: list) -> None:

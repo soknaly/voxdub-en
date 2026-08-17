@@ -7,6 +7,7 @@ Hiển thị:
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QScrollArea,
                                 QVBoxLayout, QWidget)
@@ -35,10 +36,10 @@ class EditorLauncherPage(BasePage):
                                 tokens.SP_6, tokens.SP_6)
         root.setSpacing(tokens.SP_4)
 
-        title = QLabel("Trình chỉnh sửa")
+        title = QLabel(t("Trình chỉnh sửa"))
         title.setObjectName("pageTitle")
         root.addWidget(title)
-        hint = QLabel("Chọn một dự án để chỉnh sửa lời thoại, giọng đọc và phụ đề.")
+        hint = QLabel(t("Chọn một dự án để chỉnh sửa lời thoại, giọng đọc và phụ đề."))
         hint.setObjectName("hint")
         root.addWidget(hint)
 
@@ -47,7 +48,7 @@ class EditorLauncherPage(BasePage):
         root.addWidget(self._current_banner)
 
         # Danh sách gần đây
-        recent_label = QLabel("Dự án gần đây")
+        recent_label = QLabel(t("Dự án gần đây"))
         recent_label.setObjectName("sectionTitle")
         root.addWidget(recent_label)
 
@@ -65,7 +66,7 @@ class EditorLauncherPage(BasePage):
         self._list_layout.setContentsMargins(0, 0, 0, 0)
         self._list_layout.setSpacing(tokens.SP_2)
 
-        self._loading = LoadingState("Đang quét dự án...")
+        self._loading = LoadingState(t("Đang quét dự án..."))
         self._list_layout.addWidget(self._loading)
         self._list_layout.addStretch()
 
@@ -73,7 +74,7 @@ class EditorLauncherPage(BasePage):
         root.addWidget(scroll, 1)
 
         # Nút mở thư mục tùy chọn
-        btn_open = GhostButton("Mở thư mục dự án...")
+        btn_open = GhostButton(t("Mở thư mục dự án..."))
         btn_open.clicked.connect(self._browse_folder)
         btn_wrap = QWidget()
         clear_background(btn_wrap)
@@ -103,14 +104,14 @@ class EditorLauncherPage(BasePage):
         col.setSpacing(2)
         self._banner_title = QLabel("—")
         self._banner_title.setObjectName("cardTitle")
-        self._banner_sub = QLabel("Đang mở")
+        self._banner_sub = QLabel(t("Đang mở"))
         self._banner_sub.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_LABEL}px;")
         col.addWidget(self._banner_title)
         col.addWidget(self._banner_sub)
         layout.addLayout(col, 1)
 
-        btn_resume = PrimaryButton("Tiếp tục chỉnh sửa")
+        btn_resume = PrimaryButton(t("Tiếp tục chỉnh sửa"))
         btn_resume.clicked.connect(self._resume_current)
         layout.addWidget(btn_resume)
 
@@ -124,7 +125,7 @@ class EditorLauncherPage(BasePage):
         self._current_project_dir = work_dir
         if work_dir:
             self._banner_title.setText(title or work_dir)
-            self._banner_sub.setText("Đang mở — nhấn để tiếp tục chỉnh sửa")
+            self._banner_sub.setText(t("Đang mở — nhấn để tiếp tục chỉnh sửa"))
             self._banner_widget.setVisible(True)
         else:
             self._banner_widget.setVisible(False)
@@ -193,7 +194,7 @@ class EditorLauncherPage(BasePage):
         recent = projects[:8]
         if not recent:
             empty = EmptyState(
-                "Chưa có dự án nào",
+                t("Chưa có dự án nào"),
                 "Tạo dự án mới để bắt đầu, hoặc mở thư mục dự án có sẵn.",
                 parent=self)
             self._list_layout.insertWidget(0, empty)
@@ -212,7 +213,7 @@ class EditorLauncherPage(BasePage):
             worker.deleteLater()
         self._loading.setVisible(False)
         from autodub_gui.ui.empty import ErrorState
-        err = ErrorState("Không quét được danh sách dự án", msg)
+        err = ErrorState(t("Không quét được danh sách dự án"), msg)
         self._list_layout.insertWidget(0, err)
 
     def cleanup(self) -> None:
@@ -246,12 +247,11 @@ class _ProjectRow(QWidget):
         # Trạng thái màu
         from autodub_gui.projects import (STATUS_COMPLETED, STATUS_FAILED,
                                            STATUS_PROCESSING)
-        from autodub_gui import tokens as t
         color = {
-            STATUS_COMPLETED: t.SUCCESS,
-            STATUS_FAILED: t.DANGER,
-            STATUS_PROCESSING: t.PRIMARY,
-        }.get(project.status, t.TEXT_MUTED)
+            STATUS_COMPLETED: tokens.SUCCESS,
+            STATUS_FAILED: tokens.DANGER,
+            STATUS_PROCESSING: tokens.PRIMARY,
+        }.get(project.status, tokens.TEXT_MUTED)
 
         dot = QLabel("●")
         dot.setStyleSheet(f"color: {color}; font-size: 10px; background: transparent;")
@@ -261,7 +261,7 @@ class _ProjectRow(QWidget):
         col.setSpacing(1)
         title = QLabel(project.title or project.work_dir)
         title.setObjectName("cardTitle")
-        sub_parts = [project.status_label]
+        sub_parts = [t(project.status_label)]
         if project.date_label:
             sub_parts.append(project.date_label)
         sub = QLabel("  ·  ".join(sub_parts))
@@ -271,7 +271,7 @@ class _ProjectRow(QWidget):
         col.addWidget(sub)
         row.addLayout(col, 1)
 
-        btn = GhostButton("Mở")
+        btn = GhostButton(t("Mở"))
         btn.setFixedWidth(60)
         btn.clicked.connect(lambda: self.open_requested.emit(self._work_dir))
         row.addWidget(btn)

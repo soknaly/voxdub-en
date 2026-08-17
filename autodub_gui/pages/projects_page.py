@@ -1,6 +1,7 @@
 """Trang Dự án của tôi: tìm kiếm, lọc, sắp xếp và phân trang."""
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import shutil
 
 from PySide6.QtCore import Qt, Signal
@@ -68,14 +69,14 @@ class ProjectsPage(BasePage):
 
         self.stack = QStackedWidget()
         self.stack.addWidget(self._build_grid_page())
-        self.loading = LoadingState("Đang đọc danh sách dự án")
+        self.loading = LoadingState(t("Đang đọc danh sách dự án"))
         self.empty = EmptyState(
-            "Chưa có dự án nào",
+            t("Chưa có dự án nào"),
             "Lồng tiếng video đầu tiên của bạn — chỉ mất vài phút để bắt đầu.",
             "Tạo dự án mới")
         self.empty.action_clicked.connect(self.create_requested.emit)
         self.error = ErrorState(
-            "Không mở được thư mục lưu video",
+            t("Không mở được thư mục lưu video"),
             action_label="Mở Cài đặt")
         self.error.retry_clicked.connect(self.reload)
         self.error.action_clicked.connect(self.settings_requested.emit)
@@ -169,7 +170,7 @@ class ProjectsPage(BasePage):
 
     def _show_error(self, message: str) -> None:
         self.error.set_message(
-            "Không mở được thư mục lưu video",
+            t("Không mở được thư mục lưu video"),
             "Thư mục đã đặt trong Cài đặt hiện không tồn tại hoặc không có "
             f"quyền đọc. Hãy chọn một thư mục khác rồi thử lại. ({message})")
         self.stack.setCurrentWidget(self.error)
@@ -206,7 +207,7 @@ class ProjectsPage(BasePage):
             self.grid.clear()
             self.stack.setCurrentIndex(0)
             self.count_label.setText(
-                "Không có dự án nào khớp với bộ lọc hiện tại.")
+                t("Không có dự án nào khớp với bộ lọc hiện tại."))
         else:
             self.stack.setCurrentWidget(self.empty)
         self.pagination.setVisible(False)
@@ -225,8 +226,8 @@ class ProjectsPage(BasePage):
             return
         target = project.output_path or project.video_path
         if not target:
-            TOASTS.warn("Dự án này chưa có video kết quả. Hãy mở Trình chỉnh "
-                        "sửa rồi bấm Xuất video.")
+            TOASTS.warn(t("Dự án này chưa có video kết quả. Hãy mở Trình chỉnh "
+                        "sửa rồi bấm Xuất video."))
             return
         ok, message = open_file(target)
         if not ok:
@@ -258,14 +259,14 @@ class ProjectsPage(BasePage):
         if hide_only:
             self._hidden.add(key)
             self._apply_filters()
-            TOASTS.info("Đã ẩn khỏi danh sách. Tệp trên máy vẫn còn nguyên.")
+            TOASTS.info(t("Đã ẩn khỏi danh sách. Tệp trên máy vẫn còn nguyên."))
             return
         try:
             shutil.rmtree(project.work_dir)
         except OSError as e:
             TOASTS.error(
-                "Không xóa được thư mục dự án. Có thể một tệp trong đó đang "
-                "được chương trình khác mở — hãy đóng lại rồi thử lần nữa.",
+                t("Không xóa được thư mục dự án. Có thể một tệp trong đó đang "
+                "được chương trình khác mở — hãy đóng lại rồi thử lần nữa."),
                 detail=str(e))
             return
         self._all = [p for p in self._all if p.key != key]

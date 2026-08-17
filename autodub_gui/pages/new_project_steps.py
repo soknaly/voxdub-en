@@ -5,6 +5,7 @@ có thay đổi. Trang cha chỉ lo chuyển qua lại giữa các bước và g
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import os
 
 from PySide6.QtCore import Qt, Signal
@@ -43,11 +44,11 @@ class _StepPanel(QWidget):
         self.body = QVBoxLayout(self)
         self.body.setContentsMargins(0, 0, 0, 0)
         self.body.setSpacing(tokens.SP_4)
-        heading = QLabel(title)
+        heading = QLabel(t(title))
         heading.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_CARD_TITLE}px; "
             f"font-weight: 700; background: transparent;")
-        note = QLabel(description)
+        note = QLabel(t(description))
         note.setWordWrap(True)
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -111,7 +112,7 @@ class VideoStep(_StepPanel):
         edit.changed.connect(lambda _t: self._on_path_changed())
         row = QHBoxLayout()
         row.addStretch()
-        button = GhostButton("Chọn…")
+        button = GhostButton(t("Chọn…"))
         button.clicked.connect(handler)
         row.addWidget(button)
         layout.addWidget(edit)
@@ -126,7 +127,7 @@ class VideoStep(_StepPanel):
 
     def _pick_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
-            self, "Chọn video", os.path.expanduser("~"), VIDEO_FILTER)
+            self, t("Chọn video"), os.path.expanduser("~"), VIDEO_FILTER)
         if path:
             self.file_edit.set_text(path)
             self.source.set_key("file")
@@ -134,7 +135,7 @@ class VideoStep(_StepPanel):
 
     def _pick_folder(self) -> None:
         path = QFileDialog.getExistingDirectory(
-            self, "Chọn thư mục dự án đang dở", "output")
+            self, t("Chọn thư mục dự án đang dở"), "output")
         if path:
             self.resume_edit.set_text(path)
             self.source.set_key("resume")
@@ -144,7 +145,7 @@ class VideoStep(_StepPanel):
         path = self.file_edit.text()
         if path and os.path.isfile(path):
             size = os.path.getsize(path)
-            warn = ("  —  video rất lớn, xử lý có thể mất nhiều giờ"
+            warn = (t("  —  video rất lớn, xử lý có thể mất nhiều giờ")
                     if size > _LARGE_FILE_BYTES else "")
             self.info.setText(f"{os.path.basename(path)} · "
                               f"{format_size(size)}{warn}")
@@ -219,10 +220,10 @@ class RecognizeStep(_StepPanel):
         self.language = LabeledCombo(
             "Ngôn ngữ trong video", consts.SOURCE_LANGS,
             "Cho biết video gốc nói tiếng gì.")
-        self.auto_detect = QCheckBox("Để ứng dụng tự nhận ra ngôn ngữ")
+        self.auto_detect = QCheckBox(t("Để ứng dụng tự nhận ra ngôn ngữ"))
         self.auto_detect.setToolTip(
-            "Bật khi bạn không chắc video nói tiếng gì. Tắt thì dùng đúng "
-            "ngôn ngữ bạn chọn ở trên, thường chính xác hơn.")
+            t("Bật khi bạn không chắc video nói tiếng gì. Tắt thì dùng đúng "
+            "ngôn ngữ bạn chọn ở trên, thường chính xác hơn."))
         self.auto_detect.toggled.connect(self._on_auto)
         for widget in (self.engine, self.model, self.language):
             widget.changed.connect(self.changed.emit)
@@ -233,7 +234,7 @@ class RecognizeStep(_StepPanel):
 
         # Nhạc nền — dọn về đây từ bước Xuất video cũ, vì tách giọng chạy
         # ngay sau bước nghe; gập lại mặc định cho gọn.
-        self._bg_section = CollapsibleSection("Nhạc nền")
+        self._bg_section = CollapsibleSection(t("Nhạc nền"))
         self.background = LabeledCombo(
             "Cách giữ nhạc nền", consts.BG_MODES,
             "Tách giọng gốc giữ được nhạc nền hay nhất nhưng chạy lâu hơn.")
@@ -294,7 +295,7 @@ class TranslateStep(_StepPanel):
             "Dịch từ", self.source_view,
             "Lấy theo ngôn ngữ bạn chọn ở bước Nghe và chép lời."))
 
-        target = QLabel("Tiếng Việt")
+        target = QLabel(t("Tiếng Việt"))
         target.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_BODY}px; "
             f"font-weight: 600; background: {tokens.BG_INPUT}; "
@@ -304,18 +305,18 @@ class TranslateStep(_StepPanel):
 
         # Hai lựa chọn quyết định giá của video — lưu lại vào Cài đặt khi
         # bấm chạy để các video sau dùng luôn, khỏi chọn lại.
-        self.auto_translate = QCheckBox("Dịch tự động qua máy chủ VoxDub")
+        self.auto_translate = QCheckBox(t("Dịch tự động qua máy chủ VoxDub"))
         self.auto_translate.setToolTip(
-            "Bật: máy chủ dịch toàn bộ, 12 Vox mỗi câu thoại. Tắt: ứng dụng "
-            "dừng ở bước dịch và hướng dẫn bạn dịch tay, còn 10 Vox mỗi câu.")
+            t("Bật: máy chủ dịch toàn bộ, 12 Vox mỗi câu thoại. Tắt: ứng dụng "
+            "dừng ở bước dịch và hướng dẫn bạn dịch tay, còn 10 Vox mỗi câu."))
         self.auto_translate.setChecked(True)
         self.auto_translate.toggled.connect(self._on_auto_translate)
         self.body.addWidget(self.auto_translate)
 
-        self.metadata = QCheckBox("Tạo tiêu đề + mô tả đăng bài (+20 Vox)")
+        self.metadata = QCheckBox(t("Tạo tiêu đề + mô tả đăng bài (+20 Vox)"))
         self.metadata.setToolTip(
-            "Máy chủ viết sẵn tiêu đề, mô tả và thẻ cho mạng xã hội, lưu vào "
-            "tệp youtube_post.txt trong thư mục dự án. Tắt đi nếu bạn tự viết.")
+            t("Máy chủ viết sẵn tiêu đề, mô tả và thẻ cho mạng xã hội, lưu vào "
+            "tệp youtube_post.txt trong thư mục dự án. Tắt đi nếu bạn tự viết."))
         self.metadata.setChecked(True)
         self.metadata.toggled.connect(lambda _c: self.changed.emit())
         self.body.addWidget(self.metadata)
@@ -339,9 +340,9 @@ class TranslateStep(_StepPanel):
         self.body.addWidget(self.note)
 
         self.manual_note = QLabel(
-            "Đã tắt dịch tự động: chạy tới bước dịch, ứng dụng sẽ dừng lại và "
+            t("Đã tắt dịch tự động: chạy tới bước dịch, ứng dụng sẽ dừng lại và "
             "mở hướng dẫn để bạn tự dịch (theo TRANSLATE_PENDING.txt), xong "
-            "bấm tiếp tục. Giá video vẫn tính theo số câu thoại.")
+            "bấm tiếp tục. Giá video vẫn tính theo số câu thoại."))
         self.manual_note.setWordWrap(True)
         self.manual_note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -418,7 +419,7 @@ class VoiceStep(_StepPanel):
         self._default_label.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_BODY}px; "
             f"font-weight: 600; background: transparent;")
-        self._btn_default_preview = GhostButton("Nghe thử")
+        self._btn_default_preview = GhostButton(t("Nghe thử"))
         self._btn_default_preview.clicked.connect(
             lambda: self.preview_requested.emit(self._default_voice()))
         default_row.addWidget(self._default_label, 1)
@@ -426,7 +427,7 @@ class VoiceStep(_StepPanel):
         self.body.addLayout(default_row)
 
         # Đổi giọng riêng — gập lại mặc định; mở ra nghĩa là muốn ghi đè.
-        self._override = CollapsibleSection("Đổi giọng riêng cho video này")
+        self._override = CollapsibleSection(t("Đổi giọng riêng cho video này"))
         self._override.toggled.connect(lambda _e: self.changed.emit())
         self.picker = VoicePicker("Giọng đọc")
         self.picker.changed.connect(self.changed.emit)
@@ -459,23 +460,23 @@ class VoiceStep(_StepPanel):
 
         row = QHBoxLayout()
         row.setSpacing(tokens.SP_2)
-        self.btn_style = GhostButton("Kiểu chữ và vùng che…")
+        self.btn_style = GhostButton(t("Kiểu chữ và vùng che…"))
         self.btn_style.clicked.connect(self.style_requested.emit)
         row.addWidget(self.btn_style)
         row.addStretch()
         self.body.addLayout(row)
 
-        self.summary = QLabel("Kiểu mặc định, chưa che vùng nào")
+        self.summary = QLabel(t("Kiểu mặc định, chưa che vùng nào"))
         self.summary.setWordWrap(True)
         self.summary.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
         self.body.addWidget(self.summary)
 
-        self.audio_only = QCheckBox("Chỉ xuất âm thanh và phụ đề, bỏ ghép video")
+        self.audio_only = QCheckBox(t("Chỉ xuất âm thanh và phụ đề, bỏ ghép video"))
         self.audio_only.setToolTip(
-            "Bật khi bạn tự dựng video ở phần mềm khác và chỉ cần tiếng Việt "
-            "cùng tệp phụ đề.")
+            t("Bật khi bạn tự dựng video ở phần mềm khác và chỉ cần tiếng Việt "
+            "cùng tệp phụ đề."))
         self.audio_only.toggled.connect(lambda _c: self.changed.emit())
         self.body.addWidget(self.audio_only)
 
@@ -501,9 +502,9 @@ class VoiceStep(_StepPanel):
 
     def _refresh_default_label(self) -> None:
         self._default_label.setText(
-            f"Giọng mặc định: {self._default_voice()}")
+            t("Giọng mặc định: {name}", name=self._default_voice()))
         self._default_label.setToolTip(
-            "Đổi giọng mặc định trong Cài đặt, thẻ Giọng đọc.")
+            t("Đổi giọng mặc định trong Cài đặt, thẻ Giọng đọc."))
 
     def showEvent(self, event) -> None:  # noqa: N802 — theo quy ước của Qt
         # Người dùng có thể vừa đổi giọng mặc định trong Cài đặt.
@@ -568,9 +569,9 @@ class RunStep(_StepPanel):
         self.body.addWidget(LabeledWidget("Tóm tắt lựa chọn", self.summary))
 
         note = QLabel(
-            "Giá của video chốt ngay sau bước nghe-chép, theo số câu thoại "
+            t("Giá của video chốt ngay sau bước nghe-chép, theo số câu thoại "
             "(10 Vox/câu, 12 nếu bật dịch tự động, +20 cho gói tiêu đề + mô "
-            "tả) và không đổi nữa — ứng dụng báo tổng Vox trước khi trừ ví.")
+            "tả) và không đổi nữa — ứng dụng báo tổng Vox trước khi trừ ví."))
         note.setWordWrap(True)
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -602,7 +603,7 @@ class ExportSummaryStep(_StepPanel):
                          "Video đã lồng tiếng xong. Bấm Xuất video để nhận "
                          "video hoàn chỉnh — Vox của video này đã tính từ "
                          "đầu, bước này không tốn thêm.", parent)
-        self.summary = QLabel("Chưa có lần chạy nào chờ xuất.")
+        self.summary = QLabel(t("Chưa có lần chạy nào chờ xuất."))
         self.summary.setWordWrap(True)
         self.summary.setTextFormat(Qt.TextFormat.RichText)
         self.summary.setStyleSheet(
@@ -612,9 +613,9 @@ class ExportSummaryStep(_StepPanel):
         self.body.addWidget(LabeledWidget("Tổng kết lần chạy", self.summary))
 
         self.notice = QLabel(
-            "Chưa xuất thì chưa xem được bản dịch hay âm thanh — dữ liệu "
+            t("Chưa xuất thì chưa xem được bản dịch hay âm thanh — dữ liệu "
             "đang được khóa. Bỏ qua bước này thì dự án tự mở khóa sau 48 "
-            "giờ, không tốn thêm Vox.")
+            "giờ, không tốn thêm Vox."))
         self.notice.setWordWrap(True)
         self.notice.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -625,7 +626,9 @@ class ExportSummaryStep(_StepPanel):
     @staticmethod
     def _fmt_duration(seconds: float) -> str:
         mins, secs = divmod(int(seconds or 0), 60)
-        return f"{mins} phút {secs:02d} giây" if mins else f"{secs} giây"
+        if mins:
+            return t("{mins} phút {secs} giây", mins=mins, secs=f"{secs:02d}")
+        return t("{secs} giây", secs=secs)
 
     def set_stats(self, sentences: int, duration_s: float,
                   usage: dict | None, hold: dict | None) -> None:
@@ -641,21 +644,22 @@ class ExportSummaryStep(_StepPanel):
         total = int((hold or {}).get("estimatedVox")
                     or (usage or {}).get("vox") or 0)
         rows = [
-            ("Thời lượng video", self._fmt_duration(duration_s)),
-            ("Số câu thoại", f"{sentences:,}"),
-            ("Tổng Vox của video", f"<b>{total:,} Vox</b>"),
+            (t("Thời lượng video"), self._fmt_duration(duration_s)),
+            (t("Số câu thoại"), f"{sentences:,}"),
+            (t("Tổng Vox của video"), f"<b>{total:,} Vox</b>"),
         ]
         balance = int((usage or {}).get("balance_after") or 0)
         if balance:
-            rows.append(("Số dư còn lại", f"{balance:,} Vox"))
+            rows.append((t("Số dư còn lại"), f"{balance:,} Vox"))
         self.summary.setText(
             "<br>".join(f"<b>{name}:</b> {value}" for name, value in rows))
 
     def set_error(self, message: str) -> None:
         """Xuất trượt (thường do mất mạng) — nói rõ không tốn thêm Vox."""
-        self.notice.setText(
-            f"Chưa xuất được: {message}\nKhông tốn thêm Vox nào và dữ liệu "
-            "vẫn được khóa an toàn. Kiểm tra mạng rồi bấm Xuất video lần nữa.")
+        self.notice.setText(t(
+            "Chưa xuất được: {message}\nKhông tốn thêm Vox nào và dữ liệu "
+            "vẫn được khóa an toàn. Kiểm tra mạng rồi bấm Xuất video lần nữa.",
+            message=message))
 
     def values(self) -> dict:
         return {}

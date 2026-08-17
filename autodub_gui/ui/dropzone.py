@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import icons, tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.buttons import GhostButton, PrimaryButton
 from autodub_gui.ui.labels import ElidedLabel
 from autodub_gui.ui.progress import ThinProgressBar
@@ -97,7 +98,7 @@ class DragDropZone(QWidget):
 
     def _text(self, text: str, *, size: int, color: str,
               weight: int = 500) -> QLabel:
-        label = QLabel(text)
+        label = QLabel(t(text))
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setWordWrap(True)
         label.setStyleSheet(
@@ -119,7 +120,7 @@ class DragDropZone(QWidget):
                                         color=tokens.TEXT_MUTED))
         row = QHBoxLayout()
         row.addStretch()
-        self._btn_browse = PrimaryButton("Chọn file từ máy")
+        self._btn_browse = PrimaryButton(t("Chọn file từ máy"))
         self._btn_browse.clicked.connect(self.browse)
         row.addWidget(self._btn_browse)
         row.addStretch()
@@ -152,7 +153,7 @@ class DragDropZone(QWidget):
         layout.addWidget(self._done_name)
         row = QHBoxLayout()
         row.addStretch()
-        btn = GhostButton("Đổi video")
+        btn = GhostButton(t("Đổi video"))
         btn.clicked.connect(self.browse)
         row.addWidget(btn)
         row.addStretch()
@@ -167,7 +168,7 @@ class DragDropZone(QWidget):
         layout.addWidget(self._error_label)
         row = QHBoxLayout()
         row.addStretch()
-        btn = GhostButton("Thử lại")
+        btn = GhostButton(t("Thử lại"))
         btn.clicked.connect(self._on_retry)
         row.addWidget(btn)
         row.addStretch()
@@ -193,9 +194,9 @@ class DragDropZone(QWidget):
         }
         self._stack.setCurrentWidget(pages[self._state])
         if self._state == "dragover":
-            self._idle_title.setText("Thả video để tải lên")
+            self._idle_title.setText(t("Thả video để tải lên"))
         else:
-            self._idle_title.setText("Kéo & thả video vào đây")
+            self._idle_title.setText(t("Kéo & thả video vào đây"))
         self.update()
 
     def set_busy(self, percent: int, message: str = "") -> None:
@@ -226,7 +227,7 @@ class DragDropZone(QWidget):
     def browse(self) -> None:
         """Mở hộp thoại chọn tệp video từ máy."""
         path, _ = QFileDialog.getOpenFileName(
-            self, "Chọn video", os.path.expanduser("~"), VIDEO_FILTER)
+            self, t("Chọn video"), os.path.expanduser("~"), t(VIDEO_FILTER))
         if path:
             self.file_selected.emit(path)
 

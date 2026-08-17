@@ -13,6 +13,7 @@ và tín hiệu `changed`. Thay đổi chỉ ghi xuống tệp khi bấm Lưu �
 """
 from __future__ import annotations
 
+from autodub_gui.i18n import t
 import zlib
 
 from PySide6.QtCore import QPointF, Qt, Signal
@@ -102,8 +103,8 @@ def _star(on: bool, button: IconButton | None = None) -> IconButton:
                             checkable=True)
     button.setChecked(on)
     button.setIcon(icons.star(tokens.WARNING if on else tokens.TEXT_MUTED))
-    button.setToolTip("Bỏ khỏi danh sách yêu thích" if on
-                      else "Đánh dấu giọng yêu thích")
+    button.setToolTip(t("Bỏ khỏi danh sách yêu thích") if on
+                      else t("Đánh dấu giọng yêu thích"))
     return button
 
 
@@ -111,8 +112,8 @@ def _labels() -> tuple[dict, dict, dict]:
     """Ba bảng tra khóa sang nhãn tiếng Việt: giới tính, quốc gia, phong cách."""
     from autodub.speech.tts.voices import COUNTRIES, GENDERS, STYLES
 
-    return ({k: v for v, k in GENDERS}, {k: v for v, k in COUNTRIES},
-            {k: v for v, k in STYLES})
+    return ({k: t(v) for v, k in GENDERS}, {k: t(v) for v, k in COUNTRIES},
+            {k: t(v) for v, k in STYLES})
 
 
 def _clear(layout) -> None:
@@ -341,9 +342,9 @@ class VoiceLibraryTab(QWidget):
         self.search.search_changed.connect(lambda _t: self._reset_page())
         top.addWidget(self.search, 1)
         self._sort = QComboBox()
-        self._sort.setToolTip("Thứ tự sắp xếp danh sách giọng.")
+        self._sort.setToolTip(t("Thứ tự sắp xếp danh sách giọng."))
         for label, key in _SORT_OPTIONS:
-            self._sort.addItem(f"Sắp xếp: {label}", key)
+            self._sort.addItem(t("Sắp xếp: ") + t(label), key)
         polish_combo(self._sort)
         self._sort.currentIndexChanged.connect(lambda _i: self._reset_page())
         top.addWidget(self._sort)
@@ -354,8 +355,8 @@ class VoiceLibraryTab(QWidget):
         self._f_country = self._add_filter(filters, "Quốc gia", COUNTRIES)
         self._f_gender = self._add_filter(filters, "Giới tính", GENDERS)
         self._f_style = self._add_filter(filters, "Phong cách", STYLES)
-        clear = GhostButton("Xóa bộ lọc")
-        clear.setToolTip("Bỏ mọi bộ lọc và ô tìm kiếm đang áp dụng.")
+        clear = GhostButton(t("Xóa bộ lọc"))
+        clear.setToolTip(t("Bỏ mọi bộ lọc và ô tìm kiếm đang áp dụng."))
         clear.clicked.connect(self._clear_filters)
         filters.addWidget(clear)
         filters.addStretch()
@@ -418,13 +419,13 @@ class VoiceLibraryTab(QWidget):
         return main
 
     def _add_filter(self, row: QHBoxLayout, label: str, options) -> QComboBox:
-        row.addWidget(_text(label, tokens.TEXT_SECONDARY, tokens.FS_LABEL))
+        row.addWidget(_text(t(label), tokens.TEXT_SECONDARY, tokens.FS_LABEL))
         combo = QComboBox()
         combo.setMinimumWidth(_FILTER_W)
-        combo.setToolTip(f"Lọc danh sách theo {label.lower()}.")
-        combo.addItem("Tất cả", "")
+        combo.setToolTip(t("Lọc danh sách theo ") + t(label).lower() + ".")
+        combo.addItem(t("Tất cả"), "")
         for text, key in options:
-            combo.addItem(text, key)
+            combo.addItem(t(text), key)
         polish_combo(combo)
         combo.currentIndexChanged.connect(lambda _i: self._reset_page())
         row.addWidget(combo)
@@ -440,7 +441,7 @@ class VoiceLibraryTab(QWidget):
         spacer.setFixedWidth(20)
         row.addWidget(spacer)
         for title, stretch in zip(_HEADERS, _COLS):
-            label = _text(title.upper(), tokens.SECTION_LABEL,
+            label = _text(t(title).upper(), tokens.SECTION_LABEL,
                           tokens.FS_BADGE, 700)
             label.setStyleSheet(label.styleSheet() + " letter-spacing: 0.8px;")
             row.addWidget(label, stretch)
@@ -486,13 +487,13 @@ class VoiceLibraryTab(QWidget):
         for text, key in STYLES:
             self._style.addItem(text, key)
         polish_combo(self._style)
-        self._style.setToolTip("Cách nhấn nhá chung khi đọc lời thoại.")
+        self._style.setToolTip(t("Cách nhấn nhá chung khi đọc lời thoại."))
         self._style.currentIndexChanged.connect(lambda _i: self.changed.emit())
         col.addWidget(self._style)
 
-        self._use = PrimaryButton("Sử dụng giọng này")
+        self._use = PrimaryButton(t("Sử dụng giọng này"))
         self._use.setToolTip(
-            "Ghi nhớ giọng này cho dự án mới (bấm Lưu ở cuối trang).")
+            t("Ghi nhớ giọng này cho dự án mới (bấm Lưu ở cuối trang)."))
         self._use.clicked.connect(self._on_use)
         col.addWidget(self._use)
 
@@ -672,14 +673,14 @@ class VoiceLibraryTab(QWidget):
                   sum(1 for v in subset if v.name in self._favorites),
                   sum(1 for v in subset if v.name in recent))
         for button, label, count in zip(self._tab_buttons, _TAB_LABELS, counts):
-            button.setText(f"{label} ({count})")
+            button.setText(f"{t(label)} ({count})")
         if self._src_tabs.isVisible():
             capcut = sum(1 for v in self._voices
                          if source_group(v) == "capcut")
             src_counts = (len(self._voices) - capcut, capcut)
             for button, label, count in zip(self._src_tab_buttons,
                                             _SRC_LABELS, src_counts):
-                button.setText(f"{label} ({count})")
+                button.setText(f"{t(label)} ({count})")
         self._online_hint.setVisible(self._src_tabs.isVisible()
                                      and self._src_tab == _SRC_CAPCUT)
 
@@ -704,8 +705,9 @@ class VoiceLibraryTab(QWidget):
 
         self._empty.setVisible(not page_items)
         total, shown = len(self._voices), len(self._filtered)
-        self._count.setText(f"{total} giọng" if shown == total
-                            else f"{shown} trên {total} giọng")
+        self._count.setText(
+            t("{n} giọng", n=total) if shown == total
+            else t("{shown} trên {total} giọng", shown=shown, total=total))
 
     # -- Chọn giọng ------------------------------------------------------
     def _on_select(self, name: str) -> None:
@@ -762,7 +764,7 @@ class VoiceLibraryTab(QWidget):
 
     def _update_rail(self) -> None:
         self._rail_avatar.set_name(self._current)
-        self._rail_name.setText(self._current or "Chưa chọn giọng")
+        self._rail_name.setText(self._current or t("Chưa chọn giọng"))
         self._wave.set_seed(self._current)
         _star(self._current in self._favorites, self._rail_star)
         self._rail_star.setEnabled(bool(self._current))
@@ -773,7 +775,7 @@ class VoiceLibraryTab(QWidget):
         _clear(self._recent_row)
         if not self._recent:
             self._recent_row.addWidget(
-                _muted("Giọng bạn chọn sẽ được ghi nhớ ở đây."))
+                _muted(t("Giọng bạn chọn sẽ được ghi nhớ ở đây.")))
             return
         for name in self._recent:
             avatar = _RecentAvatar(name)

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 from autodub_gui.env_store import (
     bool_to_env, env_bool, env_to_multiline, multiline_to_env, read_env,
     write_env,
@@ -79,11 +80,11 @@ class ToolPage(BasePage):
         root.setSpacing(tokens.SP_3)
 
         if self.TITLE:
-            title = QLabel(self.TITLE)
+            title = QLabel(t(self.TITLE))
             title.setObjectName("pageTitle")
             root.addWidget(title)
         if self.SUBTITLE:
-            hint = QLabel(self.SUBTITLE)
+            hint = QLabel(t(self.SUBTITLE))
             hint.setObjectName("hint")
             hint.setWordWrap(True)
             root.addWidget(hint)
@@ -157,8 +158,8 @@ class ToolPage(BasePage):
         return widget
 
     def _build_check(self, item: spec.Field) -> QWidget:
-        box = QCheckBox(item.label)
-        box.setToolTip(item.hint)
+        box = QCheckBox(t(item.label))
+        box.setToolTip(t(item.hint))
         box.toggled.connect(self._mark_dirty)
         return box
 
@@ -232,7 +233,7 @@ class ToolPage(BasePage):
         for widget in self.footer_extras():
             row.addWidget(widget)
         row.addStretch()
-        self.btn_cancel = GhostButton("Hủy")
+        self.btn_cancel = GhostButton(t("Hủy"))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self._cancel_changes)
         self.btn_save = PrimaryButton(self.SAVE_LABEL)
@@ -351,7 +352,7 @@ class ToolPage(BasePage):
             self._set_value(item, self._snapshot.get(item.key, item.default))
         self.load_extra(self._snapshot)
         self._set_dirty(False)
-        TOASTS.info("Đã quay về giá trị đã lưu lần trước.")
+        TOASTS.info(t("Đã quay về giá trị đã lưu lần trước."))
 
     # -- Theo dõi thay đổi -----------------------------------------------
     def _mark_dirty(self, *_args) -> None:

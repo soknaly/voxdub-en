@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from autodub_gui import icons, tokens
 from autodub_gui.formatting import format_relative
+from autodub_gui.i18n import t
 from autodub_gui.run_state import (
     LEVEL_ERROR, LEVEL_SUCCESS, LEVEL_WARNING, REGISTRY,
 )
@@ -53,7 +54,7 @@ def display_name() -> str:
     try:
         return os.getlogin()
     except OSError:
-        return "bạn"
+        return t("bạn")
 
 
 def _divider() -> QFrame:
@@ -105,11 +106,11 @@ class Sidebar(QFrame):
         root.addSpacing(tokens.SP_2)
         self._divider_widget = _divider()
         root.addWidget(self._divider_widget)
-        self._tools_label = _section_label("CÔNG CỤ")
+        self._tools_label = _section_label(t("CÔNG CỤ"))
         root.addSpacing(tokens.SP_2)
         root.addWidget(self._tools_label)
         root.addWidget(self.nav_tools)
-        self._system_label = _section_label("HỆ THỐNG")
+        self._system_label = _section_label(t("HỆ THỐNG"))
         root.addSpacing(tokens.SP_2)
         root.addWidget(self._system_label)
         root.addWidget(self.nav2)
@@ -168,9 +169,9 @@ class Sidebar(QFrame):
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         for _row, label, icon_fn in items:
-            item = QListWidgetItem(f"  {label}")
+            item = QListWidgetItem(f"  {t(label)}")
             item.setIcon(icons.nav_icon(icon_fn))
-            item.setToolTip(label)
+            item.setToolTip(t(label))
             widget.addItem(item)
         height = tokens.NAV_ITEM_H * len(items) + tokens.SP_2 * len(items)
         widget.setMinimumHeight(height)
@@ -184,7 +185,7 @@ class Sidebar(QFrame):
         card = QFrame()
         card.setObjectName("sidebarCard")
         card.setCursor(Qt.CursorShape.PointingHandCursor)
-        card.setToolTip("Mở Cài đặt để đổi tên hiển thị")
+        card.setToolTip(t("Mở Cài đặt để đổi tên hiển thị"))
         row = QHBoxLayout(card)
         row.setContentsMargins(tokens.SP_3, tokens.SP_2,
                                tokens.SP_3, tokens.SP_2)
@@ -197,7 +198,7 @@ class Sidebar(QFrame):
         self._user_name.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
-        caption = QLabel("Tài khoản")
+        caption = QLabel(t("Tài khoản"))
         caption.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_BADGE}px; "
             f"background: transparent;")
@@ -299,8 +300,8 @@ class Sidebar(QFrame):
                               (self.nav2, self._second_items)):
             for i, (_row, label, _icon) in enumerate(items):
                 item = widget.item(i)
-                item.setText("" if icon_only else f"  {label}")
-                item.setToolTip(label)
+                item.setText("" if icon_only else f"  {t(label)}")
+                item.setToolTip(t(label))
         self._sync_footer()
 
 
@@ -344,7 +345,7 @@ class NotificationPopup(QFrame):
                                 tokens.SP_3, tokens.SP_3)
         root.setSpacing(tokens.SP_2)
 
-        title = QLabel("Hoạt động gần đây")
+        title = QLabel(t("Hoạt động gần đây"))
         title.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 700; background: transparent; border: none;")
@@ -365,7 +366,7 @@ class NotificationPopup(QFrame):
         self._scroll.setWidget(self._body)
         root.addWidget(self._scroll)
 
-        self._btn_read = GhostButton("Đánh dấu đã đọc")
+        self._btn_read = GhostButton(t("Đánh dấu đã đọc"))
         self._btn_read.clicked.connect(self._mark_read)
         root.addWidget(self._btn_read)
 
@@ -381,8 +382,8 @@ class NotificationPopup(QFrame):
         self._clear()
         activities = REGISTRY.activities()
         if not activities:
-            empty = QLabel("Chưa có hoạt động nào. Khi bạn chạy lồng tiếng, "
-                           "kết quả sẽ hiện ở đây.")
+            empty = QLabel(t("Chưa có hoạt động nào. Khi bạn chạy lồng tiếng, "
+                             "kết quả sẽ hiện ở đây."))
             empty.setWordWrap(True)
             empty.setStyleSheet(
                 f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_LABEL}px; "
@@ -456,7 +457,7 @@ class NotificationPopup(QFrame):
         layout.addWidget(when, 0, Qt.AlignmentFlag.AlignTop)
         if activity.work_dir:
             row.setCursor(Qt.CursorShape.PointingHandCursor)
-            row.setToolTip("Bấm để mở dự án này trong Trình chỉnh sửa")
+            row.setToolTip(t("Bấm để mở dự án này trong Trình chỉnh sửa"))
             row.mousePressEvent = (          # noqa: SLF001 — gắn nhanh cho một dòng
                 lambda _e, wd=activity.work_dir: self._open(wd))
         return row
@@ -518,8 +519,8 @@ class NotificationButton(QWidget):
             return
         self._unread = count
         self._button.setToolTip(
-            f"Hoạt động gần đây ({count} mục chưa đọc)" if count
-            else "Hoạt động gần đây")
+            t("Hoạt động gần đây ({count} mục chưa đọc)", count=count)
+            if count else t("Hoạt động gần đây"))
         self.update()
 
     def paintEvent(self, event) -> None:  # noqa: N802 — theo quy ước của Qt

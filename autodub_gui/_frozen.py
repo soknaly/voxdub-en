@@ -95,6 +95,9 @@ def init() -> None:
     # khác. Làm cho mọi kiểu chạy, không riêng bản đóng gói.
     _hide_subprocess_windows()
 
+    from autodub_gui.i18n import load_language
+    load_language()
+
     if not is_frozen():
         return
 
