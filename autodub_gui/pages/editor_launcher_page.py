@@ -247,12 +247,11 @@ class _ProjectRow(QWidget):
         # Trạng thái màu
         from autodub_gui.projects import (STATUS_COMPLETED, STATUS_FAILED,
                                            STATUS_PROCESSING)
-        from autodub_gui import tokens as t
         color = {
-            STATUS_COMPLETED: t.SUCCESS,
-            STATUS_FAILED: t.DANGER,
-            STATUS_PROCESSING: t.PRIMARY,
-        }.get(project.status, t.TEXT_MUTED)
+            STATUS_COMPLETED: tokens.SUCCESS,
+            STATUS_FAILED: tokens.DANGER,
+            STATUS_PROCESSING: tokens.PRIMARY,
+        }.get(project.status, tokens.TEXT_MUTED)
 
         dot = QLabel("●")
         dot.setStyleSheet(f"color: {color}; font-size: 10px; background: transparent;")
@@ -262,7 +261,7 @@ class _ProjectRow(QWidget):
         col.setSpacing(1)
         title = QLabel(project.title or project.work_dir)
         title.setObjectName("cardTitle")
-        sub_parts = [project.status_label]
+        sub_parts = [t(project.status_label)]
         if project.date_label:
             sub_parts.append(project.date_label)
         sub = QLabel("  ·  ".join(sub_parts))

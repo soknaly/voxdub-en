@@ -30,12 +30,12 @@ def _tag_text(voice) -> str:
     """Dòng mô tả ngắn dưới tên: Nữ · Miền Bắc · Kể chuyện."""
     from autodub.speech.tts.voices import COUNTRIES, GENDERS, STYLES
 
-    gender = {k: t for t, k in GENDERS}.get(voice.gender, "")
-    country = ({k: t for t, k in COUNTRIES}.get(voice.country, "")
+    gender = t({k: label for label, k in GENDERS}.get(voice.gender, ""))
+    country = (t({k: label for label, k in COUNTRIES}.get(voice.country, ""))
                if voice.country != "vn" else "")
-    style = {k: t for t, k in STYLES}.get(voice.style, "")
-    extra = ("CapCut" if voice.is_capcut
-             else "Giọng bạn thêm" if voice.custom else "")
+    style = t({k: label for label, k in STYLES}.get(voice.style, ""))
+    extra = (t("CapCut") if voice.is_capcut
+             else t("Giọng bạn thêm") if voice.custom else "")
     return " · ".join(p for p in (gender, country, style, extra) if p)
 
 
@@ -285,7 +285,7 @@ class _TriggerButton(QPushButton):
 
     def show_voice(self, voice) -> None:
         self._avatar.set_name(voice.name if voice else "")
-        self._name.setText(voice.name if voice else "Chọn giọng đọc")
+        self._name.setText(voice.name if voice else t("Chọn giọng đọc"))
         self._meta.setText(_tag_text(voice) if voice else "")
 
 
@@ -314,7 +314,7 @@ class VoicePicker(QWidget):
         root.setSpacing(tokens.SP_1)
 
         if label:
-            caption = QLabel(label)
+            caption = QLabel(t(label))
             caption.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
                 f"font-size: {tokens.FS_LABEL}px; font-weight: 500; "
@@ -369,7 +369,7 @@ class VoicePicker(QWidget):
 
     def _sync(self) -> None:
         self._trigger.show_voice(self._voice_of(self._current))
-        self.count_label.setText(f"{len(self._voices)} giọng")
+        self.count_label.setText(t("{n} giọng", n=len(self._voices)))
 
     def _open_popup(self) -> None:
         self._popup.open_for(self._trigger, self._voices, self._current)

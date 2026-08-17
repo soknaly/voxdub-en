@@ -32,3 +32,14 @@ def test_unknown_code_falls_back_to_english() -> None:
 def test_format_kwargs() -> None:
     set_language("en")
     assert t("Chào {name}!", name="Alex") == "Hi Alex!"
+
+
+def test_wizard_and_voice_strings() -> None:
+    set_language("en")
+    assert t("Giọng đọc & phụ đề") == "Voice & subtitles"
+    assert t("Gọn gàng") == "Clean"
+    assert t("Nam") == "Male"
+    assert t("Tự nhiên") == "Natural"
+    assert t("{n} giọng", n=142) == "142 voices"
+    assert t("Giọng mặc định: {name}", name="Phạm Tuyên") == (
+        "Default voice: Phạm Tuyên")

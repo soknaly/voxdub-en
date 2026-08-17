@@ -111,7 +111,9 @@ class Stepper(QWidget):
         if index != self._hover:
             self._hover = index
             label = self._labels[index] if index >= 0 else ""
-            self.setToolTip(f"Bước {index + 1}: {label}" if index >= 0 else "")
+            self.setToolTip(
+                t("Bước {n}: {label}", n=index + 1, label=label)
+                if index >= 0 else "")
             self.update()
         super().mouseMoveEvent(event)
 

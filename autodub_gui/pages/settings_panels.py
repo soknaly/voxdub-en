@@ -84,9 +84,11 @@ class VoiceSettingsPanel(CollapsibleSection):
             return
         self.btn_library.setEnabled(bool(todo))
         self.status.setText(
-            f"Thư mục voices có {total} giọng mẫu, còn {todo} giọng chưa nạp."
+            t("Thư mục voices có {total} giọng mẫu, còn {todo} giọng chưa nạp.",
+              total=total, todo=todo)
             if todo else
-            f"Đã nạp đủ {total} giọng mẫu trong thư mục voices.")
+            t("Đã nạp đủ {total} giọng mẫu trong thư mục voices.",
+              total=total))
 
     def load(self, env: dict[str, str]) -> None:
         """Chọn lại giọng đã lưu trong tệp cấu hình."""
@@ -110,13 +112,13 @@ class VoiceSettingsPanel(CollapsibleSection):
             self.status.setText(f"{STATUS_WARN} {NOT_INSTALLED_HINT}")
             return
         wav, _ = QFileDialog.getOpenFileName(
-            self, "Chọn đoạn ghi âm giọng (3 đến 10 giây, không nhạc nền)",
+            self, t("Chọn đoạn ghi âm giọng (3 đến 10 giây, không nhạc nền)"),
             "", _AUDIO_FILTER)
         if not wav:
             return
         name, ok = QInputDialog.getText(
-            self, "Đặt tên giọng",
-            "Đặt tên cho giọng này, ví dụ Quốc Mạnh:")
+            self, t("Đặt tên giọng"),
+            t("Đặt tên cho giọng này, ví dụ Quốc Mạnh:"))
         name = (name or "").strip()
         if not ok or not name:
             return
@@ -236,11 +238,12 @@ class VoiceSettingsPanel(CollapsibleSection):
     def _ask_region(self, name: str) -> str | None:
         from autodub.speech.tts.voices import REGIONS
 
-        labels = ["Không rõ", *(label for label, _key in REGIONS)]
+        labels = [t("Không rõ"), *(t(label) for label, _key in REGIONS)]
         keys = ["", *(key for _label, key in REGIONS)]
         choice, ok = QInputDialog.getItem(
-            self, "Vùng miền của giọng",
-            f"Giọng «{name}» nghe giống vùng nào?", labels, 0, False)
+            self, t("Vùng miền của giọng"),
+            t("Giọng «{name}» nghe giống vùng nào?", name=name),
+            labels, 0, False)
         if not ok:
             return None
         return keys[labels.index(choice)]

@@ -124,7 +124,7 @@ class SegmentRow(QWidget):
         self._voice_chip.setVisible(bool(self._voice_override))
         self._voice_chip.clicked.connect(lambda: self._emit_voice(""))
         head.addWidget(self._voice_chip)
-        self.index_label = QLabel(f"Câu {self._id}")
+        self.index_label = QLabel(t("Câu {n}", n=self._id))
         self.index_label.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_BADGE}px; "
             f"background: transparent;")

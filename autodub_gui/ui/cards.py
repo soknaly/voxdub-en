@@ -378,7 +378,7 @@ class ProjectCard(QFrame):
         self._key = key
         self.title.setText(title)
         self.date.setText(date_label)
-        self.badge.set_state(status_label, STATUS_KIND.get(status, "neutral"))
+        self.badge.set_state(t(status_label), STATUS_KIND.get(status, "neutral"))
         self.thumb.set_duration(duration_s)
         self.thumb.set_thumbnail(thumbnail)
         self.setToolTip(title)
@@ -440,7 +440,7 @@ class QuickStartCard(QFrame):
             f"font-weight: 600; background: transparent;")
         root.addWidget(label)
 
-        caption = QLabel(description)
+        caption = QLabel(t(description))
         caption.setWordWrap(True)
         caption.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "

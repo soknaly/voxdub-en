@@ -44,11 +44,11 @@ class _StepPanel(QWidget):
         self.body = QVBoxLayout(self)
         self.body.setContentsMargins(0, 0, 0, 0)
         self.body.setSpacing(tokens.SP_4)
-        heading = QLabel(title)
+        heading = QLabel(t(title))
         heading.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_CARD_TITLE}px; "
             f"font-weight: 700; background: transparent;")
-        note = QLabel(description)
+        note = QLabel(t(description))
         note.setWordWrap(True)
         note.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_META}px; "
@@ -127,7 +127,7 @@ class VideoStep(_StepPanel):
 
     def _pick_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
-            self, "Chọn video", os.path.expanduser("~"), VIDEO_FILTER)
+            self, t("Chọn video"), os.path.expanduser("~"), VIDEO_FILTER)
         if path:
             self.file_edit.set_text(path)
             self.source.set_key("file")
@@ -135,7 +135,7 @@ class VideoStep(_StepPanel):
 
     def _pick_folder(self) -> None:
         path = QFileDialog.getExistingDirectory(
-            self, "Chọn thư mục dự án đang dở", "output")
+            self, t("Chọn thư mục dự án đang dở"), "output")
         if path:
             self.resume_edit.set_text(path)
             self.source.set_key("resume")
@@ -145,7 +145,7 @@ class VideoStep(_StepPanel):
         path = self.file_edit.text()
         if path and os.path.isfile(path):
             size = os.path.getsize(path)
-            warn = ("  —  video rất lớn, xử lý có thể mất nhiều giờ"
+            warn = (t("  —  video rất lớn, xử lý có thể mất nhiều giờ")
                     if size > _LARGE_FILE_BYTES else "")
             self.info.setText(f"{os.path.basename(path)} · "
                               f"{format_size(size)}{warn}")
@@ -502,7 +502,7 @@ class VoiceStep(_StepPanel):
 
     def _refresh_default_label(self) -> None:
         self._default_label.setText(
-            f"Giọng mặc định: {self._default_voice()}")
+            t("Giọng mặc định: {name}", name=self._default_voice()))
         self._default_label.setToolTip(
             t("Đổi giọng mặc định trong Cài đặt, thẻ Giọng đọc."))
 
@@ -626,7 +626,9 @@ class ExportSummaryStep(_StepPanel):
     @staticmethod
     def _fmt_duration(seconds: float) -> str:
         mins, secs = divmod(int(seconds or 0), 60)
-        return f"{mins} phút {secs:02d} giây" if mins else f"{secs} giây"
+        if mins:
+            return t("{mins} phút {secs} giây", mins=mins, secs=f"{secs:02d}")
+        return t("{secs} giây", secs=secs)
 
     def set_stats(self, sentences: int, duration_s: float,
                   usage: dict | None, hold: dict | None) -> None:
@@ -642,21 +644,22 @@ class ExportSummaryStep(_StepPanel):
         total = int((hold or {}).get("estimatedVox")
                     or (usage or {}).get("vox") or 0)
         rows = [
-            ("Thời lượng video", self._fmt_duration(duration_s)),
-            ("Số câu thoại", f"{sentences:,}"),
-            ("Tổng Vox của video", f"<b>{total:,} Vox</b>"),
+            (t("Thời lượng video"), self._fmt_duration(duration_s)),
+            (t("Số câu thoại"), f"{sentences:,}"),
+            (t("Tổng Vox của video"), f"<b>{total:,} Vox</b>"),
         ]
         balance = int((usage or {}).get("balance_after") or 0)
         if balance:
-            rows.append(("Số dư còn lại", f"{balance:,} Vox"))
+            rows.append((t("Số dư còn lại"), f"{balance:,} Vox"))
         self.summary.setText(
             "<br>".join(f"<b>{name}:</b> {value}" for name, value in rows))
 
     def set_error(self, message: str) -> None:
         """Xuất trượt (thường do mất mạng) — nói rõ không tốn thêm Vox."""
-        self.notice.setText(
-            f"Chưa xuất được: {message}\nKhông tốn thêm Vox nào và dữ liệu "
-            "vẫn được khóa an toàn. Kiểm tra mạng rồi bấm Xuất video lần nữa.")
+        self.notice.setText(t(
+            "Chưa xuất được: {message}\nKhông tốn thêm Vox nào và dữ liệu "
+            "vẫn được khóa an toàn. Kiểm tra mạng rồi bấm Xuất video lần nữa.",
+            message=message))
 
     def values(self) -> dict:
         return {}

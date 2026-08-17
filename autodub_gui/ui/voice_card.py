@@ -79,9 +79,9 @@ class VoiceCard(QFrame):
         from autodub.speech.tts.voices import (
             COUNTRIES, GENDERS, STYLES,
         )
-        gender_label = dict((k, v) for v, k in GENDERS)
-        country_label = dict((k, v) for v, k in COUNTRIES)
-        style_label = dict((k, v) for v, k in STYLES)
+        gender_label = {k: t(v) for v, k in GENDERS}
+        country_label = {k: t(v) for v, k in COUNTRIES}
+        style_label = {k: t(v) for v, k in STYLES}
 
         root = QVBoxLayout(self)
         root.setContentsMargins(tokens.SP_4, tokens.SP_4,

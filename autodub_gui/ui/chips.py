@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from autodub_gui import tokens
+from autodub_gui.i18n import t
 from autodub_gui.ui.style import clear_background
 
 _ANY = ""
@@ -45,7 +46,7 @@ class ChipRow(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(tokens.SP_2)
 
-        caption = QLabel(label)
+        caption = QLabel(t(label))
         caption.setStyleSheet(
             f"color: {tokens.TEXT_MUTED}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
@@ -54,8 +55,8 @@ class ChipRow(QWidget):
         caption.setMinimumWidth(86)
         layout.addWidget(caption)
 
-        for text, key in [("All", _ANY), *options]:
-            chip = FilterChip(text, key)
+        for text, key in [("Tất cả", _ANY), *options]:
+            chip = FilterChip(t(text), key)
             self._group.addButton(chip)
             self._chips.append(chip)
             layout.addWidget(chip)

@@ -363,9 +363,9 @@ class NewProjectPage(BasePage):
 
     def _source_lang_label(self) -> str:
         if self.step_recognize.auto_detect.isChecked():
-            return "Tự nhận ra từ video"
+            return t("Tự nhận ra từ video")
         code = self.step_recognize.language.current_key()
-        return next((label for label, key in consts.SOURCE_LANGS
+        return next((t(label) for label, key in consts.SOURCE_LANGS
                      if key == code), code)
 
     def _summary_rows(self) -> list[tuple[str, str]]:
@@ -373,32 +373,36 @@ class NewProjectPage(BasePage):
         data = self.values()
 
         def label_of(options, key, default="—"):
-            return next((text for text, value in options if value == key), default)
+            text = next((text for text, value in options if value == key),
+                        default)
+            return t(text) if text != default else default
 
         source = {"url": data["url"], "file": os.path.basename(data["file_path"]),
                   "resume": data["resume_dir"]}.get(data["source"], "")
+        voice = data["voice"] or t("theo cài đặt chung")
         return [
-            ("Video", source or "chưa chọn"),
-            ("Ngôn ngữ gốc", self._source_lang_label()),
-            ("Độ chính xác khi nghe",
+            (t("Video"), source or t("chưa chọn")),
+            (t("Ngôn ngữ gốc"), self._source_lang_label()),
+            (t("Độ chính xác khi nghe"),
              label_of(consts.WHISPER_MODELS, data["whisper_model"])),
-            ("Cách dịch",
-             "tự động (12 Vox/câu)" if data["auto_translate"]
-             else "dịch tay có hướng dẫn (10 Vox/câu)"),
-            ("Phong cách dịch",
+            (t("Cách dịch"),
+             t("tự động (12 Vox/câu)") if data["auto_translate"]
+             else t("dịch tay có hướng dẫn (10 Vox/câu)")),
+            (t("Phong cách dịch"),
              label_of([(a, b) for a, b, _c in consts.TRANSLATE_STYLES],
                       data["translate_style"])
              if data["auto_translate"] else "—"),
-            ("Tiêu đề + mô tả đăng bài",
-             "có (+20 Vox)" if data["generate_metadata"] else "không"),
-            ("Giọng đọc",
-             f"{data['voice'] or 'theo cài đặt chung'} · "
-             f"tốc độ {data['voice_speed']:.2f}x"),
-            ("Phụ đề",
+            (t("Tiêu đề + mô tả đăng bài"),
+             t("có (+20 Vox)") if data["generate_metadata"] else t("không")),
+            (t("Giọng đọc"),
+             f"{voice} · "
+             + t("tốc độ {speed}x", speed=f"{data['voice_speed']:.2f}")),
+            (t("Phụ đề"),
              f"{label_of(consts.SUBTITLE_MODES, data['subtitle_mode'])} · "
-             f"kiểu {label_of(PRESET_CHOICES, data['subtitle_preset'])}"),
-            ("Nhạc nền", label_of(consts.BG_MODES, data["bg_mode"])),
-            ("Chỉ xuất âm thanh", "có" if data["skip_video"] else "không"),
+             f"{label_of(PRESET_CHOICES, data['subtitle_preset'])}"),
+            (t("Nhạc nền"), label_of(consts.BG_MODES, data["bg_mode"])),
+            (t("Chỉ xuất âm thanh"),
+             t("có") if data["skip_video"] else t("không")),
         ]
 
     def preload_file(self, path: str) -> None:
@@ -781,7 +785,7 @@ class NewProjectPage(BasePage):
         self.run_stats.setVisible(running)
         self.log.setVisible(running)
         self._left_title.itemAt(0).widget().setText(
-            t("Tiến trình xử lý") if running else "Video sẽ được lồng tiếng")
+            t("Tiến trình xử lý") if running else t("Video sẽ được lồng tiếng"))
         for step in self._steps:
             step.setEnabled(not running)
         self.btn_next.setVisible(not running)

@@ -130,11 +130,11 @@ class FirstRunDialog(QDialog):
         color = tokens.SUCCESS if ready else tokens.WARNING
         icon.setPixmap(icon_fn(color).pixmap(16, 16))
         icon.setAlignment(Qt.AlignmentFlag.AlignTop)
-        label = QLabel(name)
+        label = QLabel(t(name))
         label.setStyleSheet(
             f"color: {tokens.TEXT_PRIMARY}; font-size: {tokens.FS_LABEL}px; "
             f"font-weight: 600; background: transparent;")
-        state = QLabel(t("đã sẵn sàng") if ready else "chưa sẵn sàng")
+        state = QLabel(t("đã sẵn sàng") if ready else t("chưa sẵn sàng"))
         state.setStyleSheet(
             f"color: {color}; font-size: {tokens.FS_META}px; "
             f"background: transparent;")
@@ -150,7 +150,7 @@ class FirstRunDialog(QDialog):
             head.addWidget(copy_button)
         column.addLayout(head)
         if not ready:
-            body = QLabel(description)
+            body = QLabel(t(description))
             body.setWordWrap(True)
             body.setStyleSheet(
                 f"color: {tokens.TEXT_SECONDARY}; "
